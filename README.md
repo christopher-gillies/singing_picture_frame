@@ -3,6 +3,13 @@
 Arduino Nano + DFPlayer Mini + 8 Ω speaker + push button. Press the button to play
 the next track on the microSD card; press again while it plays to stop.
 
+## Demo
+
+**[▶ Watch the demo video](docs/demo.mp4)** (39 s, with sound): the breadboard
+prototype playing the Christmas songs from `audio/`.
+
+<img src="docs/prototype.jpg" alt="Assembled breadboard prototype: power supply at the top, DFPlayer Mini with microSD card, push button, Arduino Nano at the bottom, speaker on the left" width="400">
+
 ## Wiring
 
 Power comes from a breadboard supply (6.5–9 V barrel jack, both jumpers on **5V**).
