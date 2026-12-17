@@ -73,10 +73,53 @@ same rows, and each wire goes into a free hole in the same row on the same side.
 
 ## microSD card
 
-- FAT32, up to 32 GB.
+- FAT16 or FAT32 (MBR partition table), up to 32 GB.
 - Put MP3 files in the root, named `0001.mp3`, `0002.mp3`, … The DFPlayer plays
   them in the order they were **copied** onto the card, so copy them one at a time
   in order (or format the card first).
+
+### Christmas songs
+
+`audio/` holds two ready-made tracks, synthesized by `tools/make_songs.py` from
+the public-domain melodies (no recordings involved):
+
+| File | Song | Length |
+|------|------|--------|
+| `0001.mp3` | Jingle Bells (chorus, with sleigh bells) | 24 s |
+| `0002.mp3` | We Wish You a Merry Christmas (verse) | 12 s |
+
+To regenerate them (needs `numpy` and `ffmpeg`):
+
+```sh
+python3 tools/make_songs.py        # writes audio/0001.mp3 and audio/0002.mp3
+```
+
+To load them onto the card from Linux:
+
+1. Put the microSD card in a USB reader and plug it in.
+2. Find it with `lsblk -o NAME,SIZE,TRAN,FSTYPE,FSVER,MOUNTPOINTS`: a `usb` disk
+   (e.g. `sda`) with a `vfat` partition. Check the size so you don't pick the
+   wrong disk.
+3. Optional, to start clean (erases the card; `sda1` is the partition from step 2):
+
+   ```sh
+   sudo umount /dev/sda1
+   sudo mkfs.vfat -F 32 -n DFPLAYER /dev/sda1
+   ```
+
+   Then unplug and replug the reader so it mounts again.
+4. Delete anything else on the card, including Windows' hidden
+   `System Volume Information` folder, which can throw off the track numbering.
+5. Copy the tracks one at a time, in order (replace the mount point with yours):
+
+   ```sh
+   CARD=/media/$USER/DFPLAYER
+   for f in audio/0001.mp3 audio/0002.mp3; do cp "$f" "$CARD/" && sync; done
+   ```
+
+6. Eject (`udisksctl unmount -b /dev/sda1`) and move the card to the DFPlayer.
+   First button press plays Jingle Bells, second plays We Wish You a Merry
+   Christmas.
 
 ## Board test (do this first)
 
