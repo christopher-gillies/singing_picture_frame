@@ -70,3 +70,19 @@ pio run -e nano_old -t upload
 ## Settings
 
 In `src/main.cpp`: `VOLUME` (0–30), pin numbers, debounce time.
+
+## References
+
+**Arduino Nano**
+- [Product docs](https://docs.arduino.cc/hardware/nano/)
+- [Datasheet](https://docs.arduino.cc/resources/datasheets/A000005-datasheet.pdf)
+- [Full pinout](https://docs.arduino.cc/resources/pinouts/A000005-full-pinout.pdf)
+- [Schematic](https://docs.arduino.cc/resources/schematics/A000005-schematics.pdf)
+  (the official board uses an FT232 USB chip; most clones, including the one used
+  here, use a CH340, but are otherwise the same)
+
+**ATmega328P** (the Nano's microcontroller)
+- [Datasheet](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf)
+  (covers the 48/88/168/328 family; see *I/O Ports* for pull-ups, *USART0* for
+  serial, and *Memory Programming* for flash / `PROGMEM`)
+- [Product page](https://www.microchip.com/en-us/product/ATmega328P)
