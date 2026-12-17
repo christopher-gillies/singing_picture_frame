@@ -6,9 +6,11 @@ the next track on the microSD card; press again while it plays to stop.
 ## Wiring
 
 Power comes from a breadboard supply (6.5–9 V barrel jack, both jumpers on **5V**).
+Wire numbers are the same in the schematic, the breadboard layout and both tables.
+
+### Schematic
 
 Seen from above, with the Nano's USB socket and the DFPlayer's notch both at the top.
-Wire numbers match the table.
 
 ![Wiring schematic](docs/schematic.png)
 
@@ -25,7 +27,49 @@ Wire numbers match the table.
 | 9    | Nano D3                       | Button leg                                |
 | 10   | Diagonally opposite button leg | − rail                                   |
 
-Make sure neither speaker wire touches GND.
+### Breadboard layout
+
+Hold the breadboard with the power supply at the top. **The Nano is turned round
+compared with the schematic**: USB points down (so the cable clears the supply), which
+puts its D pins on the left and 5V/GND on the right. Any hole in the named rail will do.
+
+<img src="docs/breadboard.png" alt="Breadboard layout" width="480">
+
+**Where each part sits** (each part straddles the centre gap):
+
+- **DFPlayer:** rows 30–37, legs in columns c and h, notch toward the supply.
+  Put the microSD card in first; the button sits close to the slot.
+- **Button:** rows 42 and 44, legs in columns d and g.
+- **Nano:** rows 49–63, legs in columns d and h, USB at the bottom.
+  Check that **D12 is in row 63** and **TX1 is in row 49** (both on the left); if
+  those match, the other pins will too.
+
+**Breadboard wires:**
+
+| Wire | From                         | To                                                   |
+|------|------------------------------|------------------------------------------------------|
+| 1    | Right red (+) rail           | **j52** (Nano 5V)                                    |
+| 2    | Right blue (−) rail          | **j50** (Nano GND)                                   |
+| 3    | Left red (+) rail            | **a30** (DFPlayer VCC)                               |
+| 4    | Right blue (−) rail          | **j36** (DFPlayer GND)                               |
+| 5    | **a62** (Nano D11)           | **a26**; then the 1 kΩ resistor from **b26** to **b31** (RX) |
+| 6    | **a61** (Nano D10)           | **a32** (DFPlayer TX)                                |
+| 7    | Speaker wire                 | **a35** (SPK1)                                       |
+| 8    | Other speaker wire           | **a37** (SPK2)                                       |
+| 9    | **b54** (Nano D3)            | **b42** (button, upper left)                         |
+| 10   | **j44** (button, lower right) | Right blue (−) rail                                 |
+
+In each row, the five holes on one side of the gap (a–e or f–j) are connected;
+the two sides are separate. If a part doesn't drop in easily, don't force it: moving
+it over a column is fine as long as it still straddles the gap, its legs stay in the
+same rows, and each wire goes into a free hole in the same row on the same side.
+
+### Before you switch on
+
+1. Keep the supply off while you wire.
+2. Check that both jumper caps on the supply are on 5V.
+3. If you have a multimeter, check the rails with nothing attached: about 5 V from + to −.
+4. Make sure neither speaker wire touches GND.
 
 ## microSD card
 
