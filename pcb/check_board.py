@@ -41,6 +41,7 @@ pin["DF.GND1"], pin["DF.GND2"] = ("J3", "7"), ("J4", "7")
 # The circuit: each net and everything on it.
 # SOT-23: AO3401A 1=G 2=S 3=D; MMBT3904 1=B 2=E 3=C. SOD-123: 1=cathode.
 # CP_Elec: 1=+.  Terminal J6: 1=+, 2=-.  SW1: pins "1" and "2" (2 legs each).
+# J5 (2.54 mm header) and J8 (JST PH socket) are the speaker, in parallel.
 CIRCUIT = {
     "battery +":   ["J6.1", "Q1.2", "R2.1"],
     "control":     ["Q1.1", "R2.2", "Q2.3", "D1.2"],
@@ -52,8 +53,8 @@ CIRCUIT = {
     "Nano TX":     ["Nano.D11", "R5.1"],
     "DF RX":       ["R5.2", "DF.RX"],
     "DF TX":       ["DF.TX", "Nano.D10"],
-    "speaker 1":   ["DF.SPK1", "J5.2"],
-    "speaker 2":   ["DF.SPK2", "J5.1"],
+    "speaker 1":   ["DF.SPK1", "J5.2", "J8.2"],
+    "speaker 2":   ["DF.SPK2", "J5.1", "J8.1"],
     "ground":      ["J6.2", "Q2.2", "R4.1", "C1.2", "SW1.2", "J7.2",
                     "Nano.GND1", "Nano.GND2", "DF.GND1", "DF.GND2"],
 }

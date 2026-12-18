@@ -104,6 +104,11 @@ PARTS = [
     ("J5", "Speaker", "Connector_PinHeader_2.54mm",
      "PinHeader_1x02_P2.54mm_Vertical", "C32713268",
      68.7, 33.0, 90, {"1": "SPK2", "2": "SPK1"}),
+    # JST PH socket in parallel with J5, for a speaker with a PH 2.0 mm plug.
+    # Pins run down the board (pin 1 at the top); turned so the wall's
+    # slot, where the plug's wires leave, faces the right-hand board edge.
+    ("J8", "Speaker (JST PH)", "Connector_JST", "JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical",
+     "C131337", 78.0, 33.0, 270, {"1": "SPK2", "2": "SPK1"}),
     ("J7", "Button", "Connector_PinHeader_2.54mm",
      "PinHeader_1x02_P2.54mm_Vertical", "C32713268",
      55.5, 42.0, 0, {"1": "BTN", "2": "GND"}),
@@ -136,11 +141,11 @@ PARTS = [
 ]
 
 # Pin-1-anchored parts: place so that pad "1" lands exactly on (x, y).
-ANCHOR_PIN1 = {"J1", "J2", "J3", "J4", "J5", "J7", "J6", "SW1"}
+ANCHOR_PIN1 = {"J1", "J2", "J3", "J4", "J5", "J7", "J8", "J6", "SW1"}
 
 # Where each reference label goes (None hides it; the board has its own labels).
 REF_POS = {"J1": None, "J2": None, "J3": None, "J4": None, "J5": None,
-           "J6": None, "J7": None, "SW1": (58.2, 50.2),
+           "J6": None, "J7": None, "J8": None, "SW1": (58.2, 50.2),
            "R3": (13.6, 29.6), "R4": (12.6, 34.7), "Q2": (19.9, 33.2),
            "R2": (16.5, 40.0), "Q1": (22.0, 43.2), "D1": (24.0, 35.0),
            "D2": (51.0, 39.7), "R5": (53.3, 20.0)}
@@ -299,6 +304,10 @@ track([P("SW1", 1), (72.5, 42.0)], "BTN", SIGNAL, B)  # the switch's other pin 1
 s1, s2 = P("J3", 6), P("J3", 8)
 track([s1, P("J5", 1)], "SPK2")
 track([s2, (s2[0], 30.6), P("J5", 2)[0:1] + (30.6,), P("J5", 2)], "SPK1")
+# J8 (JST PH) in parallel: SPK1 on top, SPK2 underneath so they can cross
+j5a, j5b, j8a, j8b = P("J5", 1), P("J5", 2), P("J8", 1), P("J8", 2)
+track([j5b, (j5b[0], j8b[1]), j8b], "SPK1")
+track([j5a, (j5a[0], 31.4), (j8a[0], 31.4), j8a], "SPK2", SIGNAL, B)
 
 # ------------------------------------------------------- ground pours ---
 for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
@@ -374,6 +383,7 @@ text("notch this side", 60.2, 18.9, 0.8)
 text("SD card ->", 70.0, 21.2, 0.9)
 text("VCC", P("J3", 1)[0], DF_B + 1.0, 0.8)
 text("SPEAKER", 69.97, 36.0, 0.9)
+text("SPEAKER", 82.0, 34.0, 0.9, rot=90)          # beside J8
 text("BUTTON", 55.5, 47.6, 0.9)
 text("+", P("J6", 1)[0], 43.0, 1.5)
 text("-", P("J6", 2)[0], 43.0, 1.5)
@@ -387,5 +397,5 @@ filled = pcbnew.LoadBoard(OUT)
 pcbnew.ZONE_FILLER(filled).Fill(filled.Zones())
 pcbnew.SaveBoard(OUT, filled)
 print("wrote", OUT)
-for ref in ("J6", "J5", "J7", "SW1"):
+for ref in ("J6", "J5", "J7", "J8", "SW1"):
     print(ref, [pad_xy(ref, n) for n in (1, 2)])

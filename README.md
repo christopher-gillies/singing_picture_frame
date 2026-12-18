@@ -299,9 +299,13 @@ the applications menu and use *File → Open Project*.
   without unplugging anything. The notch points left, toward the Nano.
 - **BATTERY** screw terminal (bottom left): red wire to **+**, black to **−**. The
   wire openings face the board edge.
-- **SPEAKER** header: either speaker wire on either pin. (DFRobot's datasheet
-  labels pin 6 SPK2 and pin 8 SPK1; its photo shows them the other way round.
-  The output is bridged, so the speaker works either way.)
+- **SPEAKER:** two connectors in parallel, below the DFPlayer. Plug the
+  speaker into the **JST PH socket (J8)** if it has a JST PH 2.0 mm plug, or onto
+  the **2.54 mm header (J5)** with jumper wires. **Connect only one speaker**:
+  two in parallel would load the DFPlayer's output with 4 Ω. Either wire can
+  go on either pin. (DFRobot's datasheet labels pin 6 SPK2 and pin 8 SPK1; its
+  photo shows them the other way round. The output is bridged, so the speaker
+  works either way.)
 - **SW1**, a 12 mm push button, and the **BUTTON** header are wired in parallel:
   use the soldered button, a button on wires plugged onto the header, or both.
 
@@ -330,7 +334,7 @@ the MOSFET, USB power can also reach the battery through Q1's built-in diode.
 | D3 | Nano D3, D2 anode |
 | D11 / DF_RX | Nano D11, R5 (1 kΩ), DFPlayer RX |
 | D10 | Nano D10, DFPlayer TX |
-| SPK1, SPK2 | DFPlayer SPK1/SPK2, SPEAKER header |
+| SPK1, SPK2 | DFPlayer SPK1/SPK2, SPEAKER header J5 and JST PH socket J8 (pin 2 = SPK1, pin 1 = SPK2 on both) |
 | GND | Battery −, Q2 emitter, R4, C1 −, SW1, BUTTON pin 2, Nano GND, DFPlayer GND (both) |
 
 ### Parts (all from JLCPCB / LCSC)
@@ -349,6 +353,7 @@ the MOSFET, USB power can also reach the battery through Q1's built-in diode.
 | J3, J4 | 1×8 female header, 2.54 mm (DFPlayer) | C22373894 | Extended |
 | J5, J7 | 1×2 male header, 2.54 mm (speaker, button) | C32713268 | Extended |
 | J6 | KF301-5.0-2P screw terminal | C474881 | Extended |
+| J8 | JST PH B2B-PH-K-S(LF)(SN), 2-pin, 2.0 mm, vertical, through-hole (speaker) | C131337 | Extended |
 
 Stock and Basic/Extended status were checked on JLCPCB in December 2026; they
 change, so the order page has the final word. Each Extended part type adds a
@@ -366,7 +371,7 @@ The files are in `pcb/jlcpcb/`:
 
 1. On jlcpcb.com, start a PCB order and upload `singing_frame_gerbers.zip`.
    The defaults are fine: 2 layers, 1.6 mm, HASL, any colour.
-2. Turn on **PCB Assembly**, top side. The sockets, terminal, button and headers
+2. Turn on **PCB Assembly**, top side. The sockets, terminal, button, headers and JST socket
    are through-hole: JLCPCB's **Standard** assembly can solder those; **Economic**
    does only the surface-mount parts, leaving you to solder the through-hole
    ones yourself (easy, and cheaper).
@@ -378,6 +383,9 @@ The files are in `pcb/jlcpcb/`:
      matching the board's silkscreen.
    - **C1:** the **+** side faces left, next to the "+" mark.
    - The sockets, terminal, button and headers sit over their holes.
+   - **J8 (JST PH socket):** over its two holes, beside the vertical SPEAKER
+     label, with its slotted side (the side the plug's wires leave from)
+     facing the right-hand board edge, as on the silkscreen outline.
    If anything is turned, rotate it in the preview (90° steps) before ordering.
 
 ### Checking the design
@@ -402,7 +410,7 @@ python3 pcb/sim/latch_sim.py                                         # 4. the po
    here: reversing D2 in either gives two parity errors. The schematic script
    also traces its own wires before writing, and stops if they don't join
    exactly the right pins.
-3. **Board check:** compares all 42 connections with the version 2 circuit, which
+3. **Board check:** compares all 44 connections with the version 2 circuit, which
    is written out separately in the script from the schematic and the Nano and
    DFPlayer pinouts. It finds shorts, missing or stray connections, and checks
    that the sockets' pin spacing and orientation match the modules.

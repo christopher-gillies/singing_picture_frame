@@ -4237,6 +4237,82 @@
 		)
 	)
 	(symbol
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 190.5 88.9 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "5b9f6c82-46c5-500c-b25d-446e4cfc03a9")
+		(property "Reference" "J8"
+			(at 186.69 87.63 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Speaker (JST PH)"
+			(at 186.69 92.71 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"
+			(at 190.5 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 190.5 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 190.5 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C131337"
+			(at 190.5 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "a985f5f5-a539-5ff3-a66d-b2b4ca32af75")
+		)
+		(pin "2"
+			(uuid "0c598d4d-ebcc-5349-8b3b-956734b69e56")
+		)
+		(instances
+			(project "singing_frame"
+				(path "/56f3d519-799a-561e-ae32-37b4a8d74cd5"
+					(reference "J8")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 30.48 104.14 0)
 		(unit 1)
@@ -5177,6 +5253,17 @@
 	)
 	(wire
 		(pts
+			(xy 195.58 88.9)
+			(xy 200.66 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6ab473e3-6e4e-5d20-9142-e9277cd603cb")
+	)
+	(wire
+		(pts
 			(xy 198.12 81.28)
 			(xy 200.66 81.28)
 		)
@@ -5218,6 +5305,28 @@
 			(type default)
 		)
 		(uuid "b3df0524-6c68-5905-9e39-1b14a58d4186")
+	)
+	(wire
+		(pts
+			(xy 198.12 81.28)
+			(xy 198.12 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "782e59a0-e25d-5fb6-b169-62066a65ac12")
+	)
+	(wire
+		(pts
+			(xy 195.58 86.36)
+			(xy 198.12 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ebd97460-f1ee-552a-ac98-be7528e303d1")
 	)
 	(wire
 		(pts
@@ -5427,6 +5536,12 @@
 		(color 0 0 0 0)
 		(uuid "de30dc82-9939-5853-be84-753d46c1e6af")
 	)
+	(junction
+		(at 198.12 81.28)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "edfae2cf-5e21-5e72-8318-1245e6d8a436")
+	)
 	(label "BAT+"
 		(at 43.18 38.1 0)
 		(fields_autoplaced yes)
@@ -5436,7 +5551,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "aa5706b4-e40e-5bb2-ab10-a3c4d6eb08a6")
+		(uuid "cf6ea459-2e2e-553d-a932-9cf096987ede")
 	)
 	(label "VSW"
 		(at 101.6 38.1 0)
@@ -5447,7 +5562,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "24377ea7-22cb-5408-aed5-751646d9690f")
+		(uuid "dd62c5f7-c8cf-5837-a2f7-3ee3615d9e42")
 	)
 	(label "CTRL"
 		(at 86.36 55.88 0)
@@ -5458,7 +5573,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "eb53cb05-6e38-59e7-a944-64eee897eed6")
+		(uuid "d080c9b8-f8c5-5761-9c03-3a0f2574f55d")
 	)
 	(label "HOLD"
 		(at 124.46 71.12 0)
@@ -5469,7 +5584,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "b0791d1b-62ce-5937-9100-98db73fa0cdf")
+		(uuid "7c545a18-e2ef-51d0-b13d-6d05da14a2d0")
 	)
 	(label "Q2B"
 		(at 101.6 71.12 0)
@@ -5480,7 +5595,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "25e45ef2-1712-532d-a4ed-2e509a377760")
+		(uuid "ce402108-3cc7-5208-ae0d-092b998306ae")
 	)
 	(label "BTN"
 		(at 101.6 129.54 0)
@@ -5491,7 +5606,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "a8e10dcd-b651-55b9-856f-4d7387386e4b")
+		(uuid "e5ffe9c3-9688-5fbe-b9f8-15b412b1d13c")
 	)
 	(label "D3"
 		(at 167.64 86.36 0)
@@ -5502,7 +5617,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "01f2c7a8-3eba-59f4-86be-9c19ec91aff5")
+		(uuid "ba61a92b-b2b0-585d-94e1-4c4167d7edf6")
 	)
 	(label "D11"
 		(at 167.64 66.04 0)
@@ -5513,7 +5628,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "738cdceb-d8b6-502a-828c-37c8c43b937b")
+		(uuid "3988b1f5-3eb8-5196-a7d7-e757ab7976ed")
 	)
 	(label "D10"
 		(at 167.64 68.58 0)
@@ -5524,7 +5639,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "67965ebb-2be1-58b1-952b-9f9c63298552")
+		(uuid "c319595c-8605-51d8-89b9-b9fb762969e1")
 	)
 	(label "DF_RX"
 		(at 199.39 66.04 0)
@@ -5535,7 +5650,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "372dd96f-8c80-5223-a0d0-8ce0ab204cc5")
+		(uuid "0ff8b2df-b6c9-5d87-bf1a-545e2d1eaace")
 	)
 	(label "SPK2"
 		(at 200.66 76.2 0)
@@ -5546,7 +5661,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "1556dbd1-f703-5fbd-8dbc-64e38c4d908b")
+		(uuid "ad57e078-ff27-59e5-a16c-9c42c68bd286")
 	)
 	(label "SPK1"
 		(at 200.66 81.28 0)
@@ -5557,7 +5672,18 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "f46f6895-9989-57d8-ac2b-e8eb4cf356ef")
+		(uuid "1979c017-c8c8-5e0c-b3ed-da0290eef6f5")
+	)
+	(label "SPK2"
+		(at 200.66 88.9 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "fe21e617-9de0-5b45-b8f6-a364dbd31fb4")
 	)
 	(no_connect
 		(at 165.1 63.5)
@@ -5775,6 +5901,17 @@
 		)
 		(uuid "250a0446-1974-5780-86a1-3a165ae0af00")
 	)
+	(text "J5 and J8 are in parallel;\nconnect one speaker only."
+		(exclude_from_sim no)
+		(at 180.34 99.06 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e7808499-138f-59e9-9146-83e0a9f6ef0c")
+	)
 	(text "Press: D1 pulls CTRL low, Q1 turns on and the Nano starts.\nThe Nano sets HOLD (A0) high: Q2 keeps CTRL low.\nSong over: HOLD goes low, R2 turns Q1 off. Off, it draws almost nothing.\nD2 lets the Nano see the button on D3."
 		(exclude_from_sim no)
 		(at 76.2 165.1 0)
@@ -5784,7 +5921,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "e7808499-138f-59e9-9146-83e0a9f6ef0c")
+		(uuid "527e024f-5064-5214-bf72-5166750fd1f6")
 	)
 	(text "Singing picture frame v2 - generated by pcb/generate_schematic.py"
 		(exclude_from_sim no)
@@ -5795,7 +5932,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "527e024f-5064-5214-bf72-5166750fd1f6")
+		(uuid "5baa1d84-4f14-5652-a9d3-b4908336ffc7")
 	)
 	(rectangle
 		(start 146.05 57.15)

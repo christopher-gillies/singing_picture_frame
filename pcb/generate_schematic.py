@@ -181,6 +181,11 @@ PARTS = {
            "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical", "C32713268",
            (190.5, 76.2), 0, "y",
            {"Reference": (-3.81, 0), "Value": (-6.35, 2.54)}),
+    # JST PH socket in parallel with J5, drawn turned so pin 2 (SPK1) is on top
+    "J8": ("Connector_Generic:Conn_01x02", "Speaker (JST PH)",
+           "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical", "C131337",
+           (190.5, 88.9), 180, None,
+           {"Reference": (-3.81, -1.27), "Value": (-3.81, 3.81)}),
 }
 
 # Which pins share a net (the circuit). Pins by symbol pin name or number.
@@ -195,8 +200,8 @@ NETS = {
     "D10": [("J1", "D10"), ("J3", "TX")],
     "D11": [("J1", "D11"), ("R5", "1")],
     "DF_RX": [("R5", "2"), ("J3", "RX")],
-    "SPK1": [("J3", "SPK1"), ("J5", "2")],
-    "SPK2": [("J3", "SPK2"), ("J5", "1")],
+    "SPK1": [("J3", "SPK1"), ("J5", "2"), ("J8", "2")],
+    "SPK2": [("J3", "SPK2"), ("J5", "1"), ("J8", "1")],
     "GND": [("J6", "2"), ("Q2", "E"), ("R4", "1"), ("C1", "2"), ("SW1", "2"),
             ("J7", "2"), ("J1", "GND"), ("J2", "GND"), ("J3", "GND"), ("J4", "GND")],
 }
@@ -249,9 +254,11 @@ WIRES = {
     "D11": [[P("J1", "D11"), P("R5", "1")]],
     "DF_RX": [[P("R5", "2"), P("J3", "RX")]],
     "D10": [[P("J1", "D10"), P("J3", "TX")]],
-    "SPK2": [[P("J3", "SPK2"), P("J5", "1")]],
+    "SPK2": [[P("J3", "SPK2"), P("J5", "1")],
+             [P("J8", "1"), (200.66, P("J8", "1")[1])]],      # joined by its label
     "SPK1": [[P("J3", "SPK1"), (198.12, P("J3", "SPK1")[1]),
-              (198.12, P("J5", "2")[1]), P("J5", "2")]],
+              (198.12, P("J5", "2")[1]), P("J5", "2")],
+             [(198.12, P("J3", "SPK1")[1]), (198.12, P("J8", "2")[1]), P("J8", "2")]],
     "GND": [],
 }
 
@@ -287,7 +294,7 @@ LABELS = [("BAT+", (43.18, RAIL)), ("VSW", (101.6, RAIL)), ("CTRL", (86.36, CTRL
           ("BTN", (101.6, BTN_Y)), ("D3", (P("J1", "D3")[0] + G, 86.36)),
           ("D11", (NX1 + G, P("J1", "D11")[1])), ("D10", (NX1 + G, P("J1", "D10")[1])),
           ("DF_RX", (199.39, P("J3", "RX")[1])), ("SPK2", (200.66, P("J5", "1")[1])),
-          ("SPK1", (200.66, P("J3", "SPK1")[1]))]
+          ("SPK1", (200.66, P("J3", "SPK1")[1])), ("SPK2", (200.66, P("J8", "1")[1]))]
 
 
 # --------------------------------------------------------- check wiring ---
@@ -324,6 +331,9 @@ for net, a, b in segments:
     parent[root(a)] = root(b)
 for p, _r in GROUNDS[1:]:             # ground symbols all join one net
     parent[root(key(p))] = root(key(GROUNDS[0][0]))
+for net, p in LABELS:                 # labels with the same name join too
+    first = next(q for n, q in LABELS if n == net)
+    parent[root(key(p))] = root(key(first))
 ends = {}
 for net, a, b in segments:
     for p in (a, b):
@@ -427,7 +437,7 @@ for p, d in sorted(degree.items()):
 
 for net, (x, y) in LABELS:
     items.append(["label", Q(net), ["at", x, y, 0], ["fields_autoplaced", "yes"],
-                  effects(justify="left bottom"), ["uuid", Q(uid("label", net))]])
+                  effects(justify="left bottom"), ["uuid", Q(uid("label", net, str(x), str(y)))]])
 
 # Unused socket pins get no-connect flags.
 wired = {key(p) for p in ends}
@@ -445,6 +455,7 @@ NOTES = [
     ("USB", NANO_X + 8.89, NANO_Y - 3.175, 1.27),
     ("notch", DF_X + 8.255, DF_Y - 3.175, 1.27),
     ("Button: SW1 on the board,\nor one wired to J7", 45.72, 160.02, 1.27),
+    ("J5 and J8 are in parallel;\nconnect one speaker only.", 180.34, 99.06, 1.27),
     ("Press: D1 pulls CTRL low, Q1 turns on and the Nano starts.\n"
      "The Nano sets HOLD (A0) high: Q2 keeps CTRL low.\n"
      "Song over: HOLD goes low, R2 turns Q1 off. Off, it draws almost nothing.\n"
