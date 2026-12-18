@@ -43,6 +43,11 @@ nets = {}
 
 
 def net(name):
+    """Board net for a circuit net. Named as KiCad names them from the
+    schematic: "/CTRL" for a net label on the sheet; GND (a power symbol) and
+    unconnected-(...) pins as they are."""
+    if name != "GND" and not name.startswith("unconnected-("):
+        name = "/" + name
     if name not in nets:
         n = pcbnew.NETINFO_ITEM(board, name)
         board.Add(n)

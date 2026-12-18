@@ -259,9 +259,12 @@ model); the footprint is the real one.
 
 The KiCad schematic for the board (`pcb/singing_frame.kicad_sch`; also as a
 [PDF](docs/pcb/schematic.pdf)). It's the [version 2 circuit](#schematic-1) with
-Q1 as the AO3401A MOSFET. Pins with the same label are connected: for example,
-every pin labelled `CTRL` is one net. The Nano and DFPlayer each appear as their
-two socket rows, with the module's pin names.
+Q1 as the AO3401A MOSFET, laid out like that drawing: battery + along the top
+through Q1 to the switched + rail, the latch below it, the button row along the
+bottom. The Nano and DFPlayer are drawn as the modules are, seen from above:
+both pin rows side by side with the module's pin names, pin 1 at the top (the
+Nano's USB end, the DFPlayer's notch). Unused pins are marked ✕. The net names
+on the wires (`CTRL`, `HOLD`, ...) are the board's net names.
 
 ### Opening in KiCad
 
@@ -392,7 +395,9 @@ python3 pcb/sim/latch_sim.py                                         # 4. the po
    schematic. Expect 0 violations, 0 unconnected and 0 schematic parity issues.
    The schematic and the board are written out separately (in
    `generate_schematic.py` and `generate_pcb.py`), so a mistake in one shows up
-   here: reversing D2 in the schematic gives two parity errors.
+   here: reversing D2 in either gives two parity errors. The schematic script
+   also traces its own wires before writing, and stops if they don't join
+   exactly the right pins.
 3. **Board check:** compares all 42 connections with the version 2 circuit, which
    is written out separately in the script from the schematic and the Nano and
    DFPlayer pinouts. It finds shorts, missing or stray connections, and checks
