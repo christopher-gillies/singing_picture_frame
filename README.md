@@ -189,6 +189,27 @@ version 1.
   the switched rails. It loses only 0.01–0.02 V and needs almost no current to
   stay on.
 
+### Testing with the breadboard supply
+
+You can try version 2 on the version 1 breadboard supply before using batteries,
+but **don't seat the supply on the rails as in version 1**. There it feeds both
+red rails directly; in version 2 those are the *switched* rails, after Q1, so the
+latch would be bypassed and everything would stay on.
+
+1. Lift the supply off the breadboard (or put it on a second breadboard) and set
+   its jumper to **5V**.
+2. Wire it where the battery would go:
+   - Supply **5V** to **a4** (in place of wire 11, Q1's emitter)
+   - Supply **GND** to the **left blue (−) rail** (in place of wire 12)
+3. The supply's power button now does the job of the battery holder's switch.
+   Turn it off before plugging in USB.
+
+The boards get about 4.7 V instead of about 4.2 V, which is if anything more
+comfortable for them. To check the off current, measure in the wire to a4, not at
+the barrel jack: the supply's own LED and regulator draw a few mA. With the frame
+off, the a4 wire should read close to 0 mA. To switch to batteries, move just
+those two wires back to the battery holder.
+
 ### Build and upload (version 2)
 
 **Turn the battery holder's switch off before plugging in USB.** USB then powers
