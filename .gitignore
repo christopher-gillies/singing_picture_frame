@@ -3,6 +3,10 @@
 
 # KiCad local state and backups
 pcb/*.kicad_prl
+pcb/sim/*.kicad_prl
+pcb/sim/*-backups/
 pcb/*-backups/
 pcb/fp-info-cache
 __pycache__/
+~*.lck
+pcb/**/~*.lck

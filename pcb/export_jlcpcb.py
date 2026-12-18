@@ -92,11 +92,12 @@ for name, extra in [("top", ["--side", "top"]),
     run("pcb", "render", *extra, "--quality", "high", "-w", "1800", "-h", "1250",
         "-o", os.path.join(RENDERS, f"{name}.png"), BOARD)
 
-# The schematic, as PDF and PNG (pdftoppm is in poppler-utils)
-SCH = os.path.join(HERE, "singing_frame.kicad_sch")
-pdf = os.path.join(RENDERS, "schematic.pdf")
-run("sch", "export", "pdf", "-o", pdf, SCH)
-subprocess.run(["pdftoppm", "-r", "150", "-png", "-singlefile", pdf,
-                os.path.join(RENDERS, "schematic")], check=True)
+# The schematics, as PDF and PNG (pdftoppm is in poppler-utils)
+for sch, name in [(os.path.join(HERE, "singing_frame.kicad_sch"), "schematic"),
+                  (os.path.join(HERE, "sim", "latch_sim.kicad_sch"), "latch_sim")]:
+    pdf = os.path.join(RENDERS, name + ".pdf")
+    run("sch", "export", "pdf", "-o", pdf, sch)
+    subprocess.run(["pdftoppm", "-r", "150", "-png", "-singlefile", pdf,
+                    os.path.join(RENDERS, name)], check=True)
 
 print("wrote", OUT, "and", RENDERS)

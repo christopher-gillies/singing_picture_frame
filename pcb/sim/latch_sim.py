@@ -1,8 +1,14 @@
 """SPICE simulation of the version 2 PCB's soft-power latch.
 
-Usage:  python3 pcb/sim/latch_sim.py
+Usage:  python3 pcb/sim/latch_sim.py           the four cases below
+        python3 pcb/sim/latch_sim.py --kicad   the KiCad simulation schematic
 Uses ngspice's shared library (libngspice, installed with KiCad); no other
 install needed. Prints a pass/fail table and writes latch_sim.csv (a trace of the first case).
+
+--kicad exports pcb/sim/latch_sim.kicad_sch as a SPICE netlist with
+kicad-cli and runs the same checks on it (the fresh-battery case), to show
+the schematic you simulate in KiCad behaves like this script's circuit.
+Both use the models in latch_models.lib.
 
 The circuit matches pcb/generate_pcb.py: Q1 AO3401A (P-MOSFET), Q2 MMBT3904,
 R2 100k, R3 10k, R4 100k, D1/D2 1N4148W, C1 470 uF. The Nano and DFPlayer
@@ -26,20 +32,8 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-MODELS = """
-* AO3401A: P-channel, Vth about -0.9 V, Rds(on) about 50 mOhm at -4.5 V,
-* with its body diode (drain to source)
-.model PMOS_AO3401 PMOS (LEVEL=1 VTO=-0.9 KP=12 RD=0.02 RS=0.02 CGSO=1n CGDO=0.3n)
-.model DBODY D (IS=1e-12 N=1.1 RS=0.05)
-* MMBT3904 (2N3904 die)
-.model Q2N3904 NPN (IS=6.734f XTI=3 EG=1.11 VAF=74.03 BF=416.4 NE=1.259
-+ ISE=6.734f IKF=66.78m XTB=1.5 BR=.7371 NC=2 ISC=0 IKR=0 RC=1 CJC=3.638p
-+ MJC=.3085 VJC=.75 FC=.5 CJE=4.493p MJE=.2593 VJE=.75 TR=239.5n TF=301.2p
-+ ITF=.4 VTF=4 XTF=2 RB=10)
-* 1N4148W
-.model D1N4148 D (IS=2.52n RS=.568 N=1.752 CJO=4p M=.4 TT=20n BV=75 IBV=100u)
-* Nano input-protection diodes
-.model DCLAMP D (IS=1e-14 N=1)
+MODELS = f"""
+.include {os.path.join(HERE, "latch_models.lib")}
 .model SWMOD SW (VT=0.5 VH=0.1 RON=0.1 ROFF=1e9)
 """
 
@@ -53,9 +47,8 @@ def netlist(vbat, press, load_ohms):
 VBAT bat_raw 0 DC {vbat}
 RBAT bat_raw bat 0.3
 
-* Q1 AO3401A: drain=vsw, gate=ctrl, source=bat, body=bat
-M1 vsw ctrl bat bat PMOS_AO3401 W=1 L=1
-DB1 vsw bat DBODY
+* Q1 AO3401A (with its body diode): drain=vsw, gate=ctrl, source=bat
+XQ1 vsw ctrl bat AO3401A_SIM
 R2 bat ctrl 100k
 
 * Q2 MMBT3904 holds the gate low when A0 is high
@@ -99,14 +92,14 @@ lib.ngSpice_Init(_quiet, _quiet, None, None, None, None, None)
 lib.ngSpice_Command.argtypes = [ctypes.c_char_p]
 
 
-def simulate(text, out):
+def simulate(text, out, vsource="vbat"):
     lines = text.strip().splitlines()
     arr = (ctypes.c_char_p * (len(lines) + 1))(*[l.encode() for l in lines], None)
     lib.ngSpice_Command(b"remcirc")
     lib.ngSpice_Circ(arr)
     lib.ngSpice_Command(b"run")
     lib.ngSpice_Command(
-        f"wrdata {out} v(vsw) v(ctrl) v(d3) v(a0) i(vbat)".encode())
+        f"wrdata {out} v(vsw) v(ctrl) v(d3) v(a0) i({vsource})".encode())
     rows = []
     with open(out + ".data" if os.path.exists(out + ".data") else out) as f:
         for line in f:
@@ -164,7 +157,26 @@ CASES = [
     ("Too-short tap (30 ms): should not latch", 4.8, 0.03, 110),
 ]
 
+def run_kicad():
+    """Simulate the KiCad schematic, as KiCad's simulator would."""
+    import subprocess
+    with tempfile.TemporaryDirectory() as tmp:
+        cir = os.path.join(tmp, "latch.cir")
+        subprocess.run(["kicad-cli", "sch", "export", "netlist", "--format", "spice",
+                        "-o", cir, os.path.join(HERE, "latch_sim.kicad_sch")],
+                       check=True, stdout=subprocess.DEVNULL)
+        with open(cir) as f:
+            text = f.read()
+        rows = simulate(text, os.path.join(tmp, "kicad.txt"), vsource="v1")
+    name, vbat, press, _load = CASES[0]
+    ok = check("KiCad schematic (latch_sim.kicad_sch): " + name, rows, vbat, press)
+    print("\nALL PASS" if ok else "\nSOME CHECKS FAILED")
+    sys.exit(0 if ok else 1)
+
+
 if __name__ == "__main__":
+    if "--kicad" in sys.argv:
+        run_kicad()
     all_ok = True
     results = {}
     with tempfile.TemporaryDirectory() as tmp:

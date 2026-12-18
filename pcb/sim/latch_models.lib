@@ -1,0 +1,23 @@
+* SPICE models for the singing picture frame's power latch.
+* Used by latch_sim.kicad_sch (KiCad's simulator) and latch_sim.py.
+
+* AO3401A P-channel MOSFET: Vth about -0.9 V, Rds(on) about 50 mOhm at
+* -4.5 V, with its body diode (drain to source).
+.subckt AO3401A_SIM D G S
+M1 D G S S PMOS_AO3401 W=1 L=1
+DB1 D S DBODY
+.ends AO3401A_SIM
+.model PMOS_AO3401 PMOS (LEVEL=1 VTO=-0.9 KP=12 RD=0.02 RS=0.02 CGSO=1n CGDO=0.3n)
+.model DBODY D (IS=1e-12 N=1.1 RS=0.05)
+
+* MMBT3904 (2N3904 die)
+.model Q2N3904 NPN (IS=6.734f XTI=3 EG=1.11 VAF=74.03 BF=416.4 NE=1.259
++ ISE=6.734f IKF=66.78m XTB=1.5 BR=.7371 NC=2 ISC=0 IKR=0 RC=1 CJC=3.638p
++ MJC=.3085 VJC=.75 FC=.5 CJE=4.493p MJE=.2593 VJE=.75 TR=239.5n TF=301.2p
++ ITF=.4 VTF=4 XTF=2 RB=10)
+
+* 1N4148W
+.model D1N4148 D (IS=2.52n RS=.568 N=1.752 CJO=4p M=.4 TT=20n BV=75 IBV=100u)
+
+* The Nano's input-protection diodes
+.model DCLAMP D (IS=1e-14 N=1)
