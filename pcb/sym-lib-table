@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "singing_frame")(type "KiCad")(uri "${KIPRJMOD}/singing_frame.kicad_sym")(options "")(descr "Nano and DFPlayer socket rows"))
+)

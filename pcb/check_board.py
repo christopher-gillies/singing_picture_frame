@@ -76,6 +76,16 @@ for fp in board.GetFootprints():
         pos = p.GetPosition()
         pad_pos.setdefault(key, (pcbnew.ToMM(pos.x), pcbnew.ToMM(pos.y)))
 
+# A pin with nothing connected sits alone on a net KiCad names
+# "unconnected-(...)": count that as no net.
+pads_on = {}
+for key, ns in pad_net.items():
+    for n in ns:
+        pads_on[n] = pads_on.get(n, 0) + 1
+for key, ns in pad_net.items():
+    pad_net[key] = {"" if n.startswith("unconnected-(") and pads_on[n] == 1 else n
+                    for n in ns}
+
 errors = []
 
 # 1. Each circuit net is one board net, and no two circuit nets share one.

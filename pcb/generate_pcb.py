@@ -2,6 +2,8 @@
 
 Usage:  python3 pcb/generate_pcb.py
 Writes pcb/singing_frame.kicad_pcb and pcb/singing_frame.kicad_pro.
+The matching schematic comes from pcb/generate_schematic.py; compare them with
+    kicad-cli pcb drc --schematic-parity pcb/singing_frame.kicad_pcb
 
 Circuit: version 2 soft-power latch, with Q1 an AO3401A P-channel MOSFET
 (the upgrade suggested in docs/v2/soft-power-latch.pdf) in place of the
@@ -10,6 +12,8 @@ S8550, so R1 is gone. Nano and DFPlayer plug into female headers.
 Coordinates are in mm, origin at the board's top-left corner, y down.
 """
 import os
+import uuid
+
 import pcbnew
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,6 +22,13 @@ FPLIB = "/usr/share/kicad/footprints/"
 
 W, H = 84.0, 56.0
 SIGNAL, POWER = 0.4, 0.8
+
+
+def symbol_path(ref):
+    """Link a footprint to its symbol in singing_frame.kicad_sch: the same
+    stable UUID that pcb/generate_schematic.py gives the symbol."""
+    ns = uuid.UUID("6f1d3c2a-6b8e-4c1e-9a55-5f0c1a2b3c4d")
+    return pcbnew.KIID_PATH("/" + str(uuid.uuid5(ns, "symbol/" + ref)))
 
 
 def mm(x, y):
@@ -62,25 +73,28 @@ df_main_nets = {"VCC": "VSW", "RX": "DF_RX", "TX": "D10", "SPK1": "SPK1",
 df_side_nets = {"GND": "GND"}
 
 
-def pinmap(names, netmap):
-    return {str(i + 1): netmap[n] for i, n in enumerate(names) if n in netmap}
+def pinmap(ref, names, netmap):
+    """Pad number -> net. Unused pins get KiCad's own name for a pin with
+    nothing connected, as the schematic gives them."""
+    return {str(i + 1): netmap.get(n, f"unconnected-({ref}-{n}-Pad{i + 1})")
+            for i, n in enumerate(names)}
 
 
 PARTS = [
     # Nano sockets: rows run along +x, USB end at the left board edge
     ("J1", "Nano D-row 1x15 F", "Connector_PinSocket_2.54mm",
      "PinSocket_1x15_P2.54mm_Vertical", "C22373901",
-     NANO_X0, NANO_YD, 90, pinmap(NANO_D, nano_d_nets)),
+     NANO_X0, NANO_YD, 90, pinmap("J1", NANO_D, nano_d_nets)),
     ("J2", "Nano A-row 1x15 F", "Connector_PinSocket_2.54mm",
      "PinSocket_1x15_P2.54mm_Vertical", "C22373901",
-     NANO_X0, NANO_YA, 90, pinmap(NANO_A, nano_a_nets)),
+     NANO_X0, NANO_YA, 90, pinmap("J2", NANO_A, nano_a_nets)),
     # DFPlayer sockets: VCC..SPK1 row at the bottom, notch to the left
     ("J3", "DFPlayer 1x8 F", "Connector_PinSocket_2.54mm",
      "PinSocket_1x08_P2.54mm_Vertical", "C22373894",
-     DF_X0, DF_YBOT, 90, pinmap(DF_MAIN, df_main_nets)),
+     DF_X0, DF_YBOT, 90, pinmap("J3", DF_MAIN, df_main_nets)),
     ("J4", "DFPlayer 1x8 F", "Connector_PinSocket_2.54mm",
      "PinSocket_1x08_P2.54mm_Vertical", "C22373894",
-     DF_X0, DF_YTOP, 90, pinmap(DF_SIDE, df_side_nets)),
+     DF_X0, DF_YTOP, 90, pinmap("J4", DF_SIDE, df_side_nets)),
     # Speaker and button headers
     ("J5", "Speaker", "Connector_PinHeader_2.54mm",
      "PinHeader_1x02_P2.54mm_Vertical", "C32713268",
@@ -130,6 +144,10 @@ footprints = {}
 for ref, value, lib, name, lcsc, x, y, rot, padnets in PARTS:
     fp = pcbnew.FootprintLoad(FPLIB + lib + ".pretty", name)
     assert fp is not None, name
+    fp.SetFPID(pcbnew.LIB_ID(lib, name))
+    fp.SetPath(symbol_path(ref))
+    fp.SetSheetname("Root")
+    fp.SetSheetfile("singing_frame.kicad_sch")
     fp.SetReference(ref)
     fp.SetValue(value)
     fp.SetOrientationDegrees(rot)
@@ -200,6 +218,8 @@ for cx, cy, a in [(R, R, 180), (W - R, R, 270), (W - R, H - R, 0), (R, H - R, 90
 
 for i, (x, y) in enumerate([(3.5, 3.5), (W - 3.5, 3.5), (3.5, H - 3.5), (W - 3.5, H - 3.5)]):
     fp = pcbnew.FootprintLoad(FPLIB + "MountingHole.pretty", "MountingHole_3.2mm_M3")
+    fp.SetFPID(pcbnew.LIB_ID("MountingHole", "MountingHole_3.2mm_M3"))
+    fp.SetBoardOnly(True)       # not in the schematic
     fp.SetReference(f"H{i + 1}")
     fp.SetPosition(mm(x, y))
     fp.Reference().SetVisible(False)

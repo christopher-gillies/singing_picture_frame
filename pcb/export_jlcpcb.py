@@ -6,7 +6,7 @@ Writes to pcb/jlcpcb/:
   singing_frame_gerbers.zip   upload this as the PCB
   bom.csv                     assembly parts list (with LCSC part numbers)
   cpl.csv                     assembly placement (pick-and-place) file
-and renders to docs/pcb/.
+and renders (3D views, and the schematic as PNG and PDF) to docs/pcb/.
 """
 import csv
 import os
@@ -91,5 +91,12 @@ for name, extra in [("top", ["--side", "top"]),
                     ("angle", ["--side", "top", "--rotate", "310,0,25", "--perspective"])]:
     run("pcb", "render", *extra, "--quality", "high", "-w", "1800", "-h", "1250",
         "-o", os.path.join(RENDERS, f"{name}.png"), BOARD)
+
+# The schematic, as PDF and PNG (pdftoppm is in poppler-utils)
+SCH = os.path.join(HERE, "singing_frame.kicad_sch")
+pdf = os.path.join(RENDERS, "schematic.pdf")
+run("sch", "export", "pdf", "-o", pdf, SCH)
+subprocess.run(["pdftoppm", "-r", "150", "-png", "-singlefile", pdf,
+                os.path.join(RENDERS, "schematic")], check=True)
 
 print("wrote", OUT, "and", RENDERS)
