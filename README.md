@@ -43,8 +43,8 @@ Seen from above, with the Nano's USB socket and the DFPlayer's notch both at the
 | 4    | − rail                        | DFPlayer GND (right, 7th pin)             |
 | 5    | Nano D11                      | 1 kΩ resistor, then DFPlayer RX (left, 2nd) |
 | 6    | Nano D10                      | DFPlayer TX (left, 3rd)                   |
-| 7    | DFPlayer SPK1 (left, 6th)     | Speaker wire                              |
-| 8    | DFPlayer SPK2 (left, 8th)     | Other speaker wire                        |
+| 7    | DFPlayer SPK2 (left, 6th)     | Speaker wire                              |
+| 8    | DFPlayer SPK1 (left, 8th)     | Other speaker wire                        |
 | 9    | Nano D3                       | Button leg                                |
 | 10   | Diagonally opposite button leg | − rail                                   |
 
@@ -75,8 +75,8 @@ puts its D pins on the left and 5V/GND on the right. Any hole in the named rail 
 | 4    | Right blue (−) rail          | **j36** (DFPlayer GND)                               |
 | 5    | **a62** (Nano D11)           | **a26**; then the 1 kΩ resistor from **b26** to **b31** (RX) |
 | 6    | **a61** (Nano D10)           | **a32** (DFPlayer TX)                                |
-| 7    | Speaker wire                 | **a35** (SPK1)                                       |
-| 8    | Other speaker wire           | **a37** (SPK2)                                       |
+| 7    | Speaker wire                 | **a35** (SPK2)                                       |
+| 8    | Other speaker wire           | **a37** (SPK1)                                       |
 | 9    | **b54** (Nano D3)            | **b42** (button, upper left)                         |
 | 10   | **j44** (button, lower right) | Right blue (−) rail                                 |
 
@@ -261,7 +261,9 @@ model); the footprint is the real one.
   without unplugging anything. The notch points left, toward the Nano.
 - **BATTERY** screw terminal (bottom left): red wire to **+**, black to **−**. The
   wire openings face the board edge.
-- **SPEAKER** header: either speaker wire on either pin.
+- **SPEAKER** header: either speaker wire on either pin. (DFRobot's datasheet
+  labels pin 6 SPK2 and pin 8 SPK1; its photo shows them the other way round.
+  The output is bridged, so the speaker works either way.)
 - **SW1**, a 12 mm push button, and the **BUTTON** header are wired in parallel:
   use the soldered button, a button on wires plugged onto the header, or both.
 
@@ -374,9 +376,22 @@ python3 pcb/sim/latch_sim.py                    # 3. the power latch, simulated
    either diode is reversed. It writes a trace of the first case to
    `pcb/sim/latch_sim.csv` for plotting.
 
-**What these can't check:** the real modules' pin spacing (measure your Nano's
-rows: 15.24 mm apart; DFPlayer: 17.78 mm), the parts' exact pinouts on the order
-page, and the firmware. Before ordering several boards, build one and test it on
+**Module measurements, checked against the makers' drawings:**
+
+| | Board says | Source |
+|---|---|---|
+| Nano rows apart | 15.24 mm | Arduino Nano datasheet (A000005), section 6 |
+| Nano pin pitch, pins per row | 2.54 mm, 15 | same |
+| DFPlayer rows apart | 18.03 mm (710 mil) | DFRobot [DFR0299 dimension drawing](https://dfimg.dfrobot.com/wiki/20532/DFR0299_mp3-player-module_dimension_v1.1.jpg) and [datasheet](https://dfimg.dfrobot.com/wiki/20532/DFR0299_mp3-player-module_datasheet_V1.0.pdf) figure 5.1 (MP3-TF-16P) |
+| DFPlayer pin pitch, pins per row | 2.54 mm, 8 | same |
+| DFPlayer pin order | VCC, RX, TX, DAC_R, DAC_L, SPK2, GND, SPK1 | datasheet table 2.2 |
+
+The DFPlayer's rows are 18.03 mm apart, not a multiple of 2.54 mm: on a
+breadboard (17.78 mm) the pins just flex a little. Clones can differ slightly, so
+it's worth a quick check with a ruler or calipers.
+
+**What these can't check:** the parts' exact pinouts on the order page, and the
+firmware. Before ordering several boards, build one and test it on
 the breadboard supply first (see [Testing with the breadboard
 supply](#testing-with-the-breadboard-supply)).
 

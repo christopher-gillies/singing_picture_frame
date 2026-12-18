@@ -15,14 +15,19 @@ import pcbnew
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-# Nano pins by name, from the USB end (as in the version 1 breadboard table:
-# TX1 opposite VIN, D12 opposite D13 at the USB end).
+# Nano pins by name, from the USB end (Arduino's Nano pinout: TX1 opposite
+# VIN, D12 opposite D13 at the USB end).
+# References checked:
+#   Arduino Nano datasheet A000005, section 6: rows 15.24 mm apart, 2.54 mm
+#   pitch, board 43.2 x 18 mm.
+#   DFRobot DFR0299 dimension drawing and datasheet figure 5.1 (MP3-TF-16P):
+#   board 20.32 mm (800 mil), pitch 2.54 mm, rows 18.03 mm (710 mil) apart.
 NANO_D_ROW = ["D12", "D11", "D10", "D9", "D8", "D7", "D6", "D5", "D4", "D3",
               "D2", "GND", "RST", "RX0", "TX1"]
 NANO_A_ROW = ["D13", "3V3", "REF", "A0", "A1", "A2", "A3", "A4", "A5", "A6",
               "A7", "5V", "RST", "GND", "VIN"]
 # DFPlayer Mini, from the notch end
-DF_LEFT = ["VCC", "RX", "TX", "DAC_R", "DAC_L", "SPK1", "GND", "SPK2"]
+DF_LEFT = ["VCC", "RX", "TX", "DAC_R", "DAC_L", "SPK2", "GND", "SPK1"]  # datasheet table 2.2
 DF_RIGHT = ["BUSY", "USB-", "USB+", "ADKEY2", "ADKEY1", "IO2", "GND", "IO1"]
 
 pin = {}
@@ -47,8 +52,8 @@ CIRCUIT = {
     "Nano TX":     ["Nano.D11", "R5.1"],
     "DF RX":       ["R5.2", "DF.RX"],
     "DF TX":       ["DF.TX", "Nano.D10"],
-    "speaker 1":   ["DF.SPK1", "J5.1"],
-    "speaker 2":   ["DF.SPK2", "J5.2"],
+    "speaker 1":   ["DF.SPK1", "J5.2"],
+    "speaker 2":   ["DF.SPK2", "J5.1"],
     "ground":      ["J6.2", "Q2.2", "R4.1", "C1.2", "SW1.2", "J7.2",
                     "Nano.GND1", "Nano.GND2", "DF.GND1", "DF.GND2"],
 }
@@ -105,7 +110,8 @@ def dist(a, b):
 geometry = [
     ("Nano row spacing 15.24 mm (0.6 in)", dist(("J1", "1"), ("J2", "1")), 15.24),
     ("Nano row length 35.56 mm", dist(("J1", "1"), ("J1", "15")), 35.56),
-    ("DFPlayer row spacing 17.78 mm (0.7 in)", dist(("J3", "1"), ("J4", "1")), 17.78),
+    # DFRobot: rows 710 mil (18.03 mm) apart; Arduino: Nano rows 15.24 mm
+    ("DFPlayer row spacing 18.03 mm (710 mil)", dist(("J3", "1"), ("J4", "1")), 18.034),
     ("DFPlayer row length 17.78 mm", dist(("J3", "1"), ("J3", "8")), 17.78),
 ]
 for label, got, want in geometry:

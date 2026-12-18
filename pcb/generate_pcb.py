@@ -46,11 +46,14 @@ NANO_D = ["D12", "D11", "D10", "D9", "D8", "D7", "D6", "D5", "D4", "D3",
           "D2", "GND", "RST", "RX0", "TX1"]            # USB end first
 NANO_A = ["D13", "3V3", "REF", "A0", "A1", "A2", "A3", "A4", "A5", "A6",
           "A7", "5V", "RST", "GND", "VIN"]
-DF_MAIN = ["VCC", "RX", "TX", "DAC_R", "DAC_L", "SPK1", "GND", "SPK2"]
+# Pin order from DFRobot's datasheet (table 2.2): pin 6 is SPK2, pin 8 SPK1.
+DF_MAIN = ["VCC", "RX", "TX", "DAC_R", "DAC_L", "SPK2", "GND", "SPK1"]
 DF_SIDE = ["BUSY", "USB-", "USB+", "ADKEY2", "ADKEY1", "IO2", "GND", "IO1"]
 
 NANO_X0, NANO_YD, NANO_YA = 8.0, 11.0, 11.0 + 15.24
-DF_X0, DF_YTOP, DF_YBOT = 56.0, 10.0, 10.0 + 17.78
+# DFPlayer rows are 710 mil (18.03 mm) apart, per DFRobot's dimension drawing
+# and the MP3-TF-16P size figure in its datasheet; not a 0.1 in multiple.
+DF_X0, DF_YTOP, DF_YBOT = 56.0, 10.0, 10.0 + 18.034
 
 nano_d_nets = {"D11": "D11", "D10": "D10", "D3": "D3", "GND": "GND"}
 nano_a_nets = {"A0": "HOLD", "5V": "VSW", "GND": "GND"}
@@ -71,7 +74,7 @@ PARTS = [
     ("J2", "Nano A-row 1x15 F", "Connector_PinSocket_2.54mm",
      "PinSocket_1x15_P2.54mm_Vertical", "C22373901",
      NANO_X0, NANO_YA, 90, pinmap(NANO_A, nano_a_nets)),
-    # DFPlayer sockets: VCC..SPK2 row at the bottom, notch to the left
+    # DFPlayer sockets: VCC..SPK1 row at the bottom, notch to the left
     ("J3", "DFPlayer 1x8 F", "Connector_PinSocket_2.54mm",
      "PinSocket_1x08_P2.54mm_Vertical", "C22373894",
      DF_X0, DF_YBOT, 90, pinmap(DF_MAIN, df_main_nets)),
@@ -81,7 +84,7 @@ PARTS = [
     # Speaker and button headers
     ("J5", "Speaker", "Connector_PinHeader_2.54mm",
      "PinHeader_1x02_P2.54mm_Vertical", "C32713268",
-     68.7, 33.0, 90, {"1": "SPK1", "2": "SPK2"}),
+     68.7, 33.0, 90, {"1": "SPK2", "2": "SPK1"}),
     ("J7", "Button", "Connector_PinHeader_2.54mm",
      "PinHeader_1x02_P2.54mm_Vertical", "C32713268",
      55.5, 42.0, 0, {"1": "BTN", "2": "GND"}),
@@ -166,7 +169,7 @@ def pad_xy(ref, num):
 
 # Sanity-check the header orientations.
 assert pad_xy("J1", 2) == (NANO_X0 + 2.54, NANO_YD), pad_xy("J1", 2)
-assert pad_xy("J3", 2) == (DF_X0 + 2.54, DF_YBOT), pad_xy("J3", 2)
+assert pad_xy("J3", 2) == (DF_X0 + 2.54, round(DF_YBOT, 2)), pad_xy("J3", 2)
 
 # ------------------------------------------------------------- outline ---
 def edge(x1, y1, x2, y2):
@@ -269,8 +272,8 @@ track([P("SW1", 1), (72.5, 42.0)], "BTN", SIGNAL, B)  # the switch's other pin 1
 
 # Speaker
 s1, s2 = P("J3", 6), P("J3", 8)
-track([s1, P("J5", 1)], "SPK1")
-track([s2, (s2[0], 30.6), P("J5", 2)[0:1] + (30.6,), P("J5", 2)], "SPK2")
+track([s1, P("J5", 1)], "SPK2")
+track([s2, (s2[0], 30.6), P("J5", 2)[0:1] + (30.6,), P("J5", 2)], "SPK1")
 
 # ------------------------------------------------------- ground pours ---
 for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
