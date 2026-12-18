@@ -318,8 +318,33 @@ def box(x1, y1, x2, y2, layer=pcbnew.F_SilkS):
 text("ARDUINO NANO", 26, 15.5, 1.5)
 text("USB", 7.0, 18.6, 1.0, rot=90)
 text("<- USB", 26, 21.0, 1.2)
-text("DFPLAYER MINI", 65.2, 15.2, 1.3)
-text("notch <-  SD card ->", 65.2, 19.0, 0.9)
+# DFPlayer: module-sized outline with its notch on the left, VCC at pin 1,
+# and an arrow to the SD card slot on the right.
+DF_L, DF_R, DF_T, DF_B = 53.9, 76.0, 8.0, 29.8
+DF_MID = (DF_T + DF_B) / 2
+NOTCH = 1.6
+for a, b in [((DF_L, DF_T), (DF_R, DF_T)), ((DF_R, DF_T), (DF_R, DF_B)),
+             ((DF_R, DF_B), (DF_L, DF_B)), ((DF_L, DF_B), (DF_L, DF_MID + NOTCH)),
+             ((DF_L, DF_MID - NOTCH), (DF_L, DF_T))]:
+    seg = pcbnew.PCB_SHAPE(board)
+    seg.SetShape(pcbnew.SHAPE_T_SEGMENT)
+    seg.SetStart(mm(*a))
+    seg.SetEnd(mm(*b))
+    seg.SetLayer(pcbnew.F_SilkS)
+    seg.SetWidth(pcbnew.FromMM(0.2))
+    board.Add(seg)
+notch = pcbnew.PCB_SHAPE(board)
+notch.SetShape(pcbnew.SHAPE_T_ARC)
+notch.SetLayer(pcbnew.F_SilkS)
+notch.SetWidth(pcbnew.FromMM(0.2))
+notch.SetCenter(mm(DF_L, DF_MID))
+notch.SetStart(mm(DF_L, DF_MID - NOTCH))
+notch.SetArcAngleAndEnd(pcbnew.EDA_ANGLE(-180, pcbnew.DEGREES_T))
+board.Add(notch)
+text("DFPLAYER MINI", 65.0, 15.6, 1.4)
+text("notch this side", 60.2, 18.9, 0.8)
+text("SD card ->", 70.0, 21.2, 0.9)
+text("VCC", P("J3", 1)[0], DF_B + 1.0, 0.8)
 text("SPEAKER", 69.97, 36.0, 0.9)
 text("BUTTON", 55.5, 47.6, 0.9)
 text("+", P("J6", 1)[0], 43.0, 1.5)
