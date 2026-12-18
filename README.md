@@ -123,6 +123,10 @@ The full write-up, including how transistors and diodes work, is in
 
 Ground symbols all join battery −, both blue rails, Nano GND and DFPlayer GND.
 
+Both diodes' stripes face the button. (The drawing in the PDF has D2 the other
+way round; this picture is corrected. The PDF's text and breadboard table have
+it right.)
+
 ### How it works
 
 1. **Off:** R2 holds Q1's base at battery +, so Q1 is off and nothing gets power.
