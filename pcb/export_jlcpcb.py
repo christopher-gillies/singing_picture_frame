@@ -6,7 +6,8 @@ Writes to pcb/jlcpcb/:
   singing_frame_gerbers.zip   upload this as the PCB
   bom.csv                     assembly parts list (with LCSC part numbers)
   cpl.csv                     assembly placement (pick-and-place) file
-and renders (3D views, and the schematic as PNG and PDF) to docs/pcb/.
+and renders (3D views, the schematics as PNG and PDF, and actual_size.pdf,
+a 1:1 print of the board) to docs/pcb/.
 """
 import csv
 import os
@@ -99,5 +100,64 @@ for sch, name in [(os.path.join(HERE, "singing_frame.kicad_sch"), "schematic"),
     run("sch", "export", "pdf", "-o", pdf, sch)
     subprocess.run(["pdftoppm", "-r", "150", "-png", "-singlefile", pdf,
                     os.path.join(RENDERS, name)], check=True)
+
+# Actual-size print (docs/pcb/actual_size.pdf): the board's outline, pad
+# openings, holes, silkscreen and part outlines at 1:1 on A4, moved in from
+# the page corner (where printers can't print) and with a 100 mm ruler to
+# check the printer didn't scale it. Made from a copy: the board is unchanged.
+SHIFT = (40.0, 45.0)                      # board's top-left corner on the page, mm
+LAYER = pcbnew.Dwgs_User                  # drawing-only layer, never in the Gerbers
+
+
+def mm(x, y):
+    return pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y))
+
+
+def line(b, x1, y1, x2, y2, w=0.15):
+    s = pcbnew.PCB_SHAPE(b)
+    s.SetShape(pcbnew.SHAPE_T_SEGMENT)
+    s.SetStart(mm(x1, y1))
+    s.SetEnd(mm(x2, y2))
+    s.SetLayer(LAYER)
+    s.SetWidth(pcbnew.FromMM(w))
+    b.Add(s)
+
+
+def label(b, text, x, y, size=2.5, left=False):
+    t = pcbnew.PCB_TEXT(b)
+    t.SetText(text)
+    t.SetLayer(LAYER)
+    t.SetTextSize(mm(size, size))
+    t.SetTextThickness(pcbnew.FromMM(size * 0.12))
+    t.SetPosition(mm(x, y))
+    if left:
+        t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_LEFT)
+    b.Add(t)
+
+
+copy = pcbnew.LoadBoard(BOARD)
+offset = mm(*SHIFT)
+for item in (list(copy.GetFootprints()) + list(copy.GetDrawings()) +
+             list(copy.GetTracks()) + list(copy.Zones())):
+    item.Move(offset)
+x0, y0 = SHIFT
+label(copy, "Singing picture frame v2 - PCB at actual size (top view)", x0, 22, 4.0, left=True)
+label(copy, "Print at 100% / \"Actual size\" (turn off \"Fit to page\"). "
+      "Board: 84 x 56 mm. The ruler below must measure exactly 100 mm.",
+      x0, 30, 2.5, left=True)
+ry = y0 + 56 + 15                         # ruler under the board
+line(copy, x0, ry, x0 + 100, ry, 0.25)
+for i in range(101):
+    h = 6 if i % 10 == 0 else 4 if i % 5 == 0 else 2.5
+    line(copy, x0 + i, ry, x0 + i, ry - h, 0.25 if i % 10 == 0 else 0.15)
+    if i % 10 == 0:
+        label(copy, str(i), x0 + i, ry + 4, 2.5)
+label(copy, "mm", x0 + 108, ry + 4, 2.5)
+with tempfile.TemporaryDirectory() as tmp:
+    tmp_board = os.path.join(tmp, "actual_size.kicad_pcb")
+    copy.Save(tmp_board)
+    run("pcb", "export", "pdf", "--mode-single", "--black-and-white", "--exclude-value",
+        "--layers", "Edge.Cuts,F.Mask,F.Silkscreen,F.Fab,Dwgs.User",
+        "--drill-shape-opt", "2", "-o", os.path.join(RENDERS, "actual_size.pdf"), tmp_board)
 
 print("wrote", OUT, "and", RENDERS)

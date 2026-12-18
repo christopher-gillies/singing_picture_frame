@@ -257,6 +257,11 @@ soldered on. The Nano and DFPlayer plug into sockets; the speaker plugs onto a
 in the corners. The 3D button in the renders is a stand-in (KiCad has no 12 mm
 model); the footprint is the real one.
 
+**[Print it at actual size](docs/pcb/actual_size.pdf)** to check the fit before
+ordering: lay the Nano, DFPlayer, button and connectors on the printout, or hold
+it up to the picture frame. Print at 100% ("Actual size", not "Fit to page"),
+then check the ruler on the page measures 100 mm.
+
 ### PCB schematic
 
 [<img src="docs/pcb/schematic.png" alt="KiCad schematic of the version 2 PCB: battery and soft-power latch, push button, Arduino Nano sockets, DFPlayer Mini sockets and speaker header" width="800">](docs/pcb/schematic.pdf)
