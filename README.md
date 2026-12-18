@@ -259,8 +259,9 @@ model); the footprint is the real one.
 
 **[Print it at actual size](docs/pcb/actual_size.pdf)** to check the fit before
 ordering: lay the Nano, DFPlayer, button and connectors on the printout, or hold
-it up to the picture frame. Print at 100% ("Actual size", not "Fit to page"),
-then check the ruler on the page measures 100 mm.
+it up to the picture frame. It's on US Letter paper (landscape). Print at 100%
+("Actual size", not "Fit to page"), then check the ruler on the page measures
+100 mm.
 
 ### PCB schematic
 

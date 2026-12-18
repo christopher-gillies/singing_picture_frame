@@ -102,7 +102,7 @@ for sch, name in [(os.path.join(HERE, "singing_frame.kicad_sch"), "schematic"),
                     os.path.join(RENDERS, name)], check=True)
 
 # Actual-size print (docs/pcb/actual_size.pdf): the board's outline, pad
-# openings, holes, silkscreen and part outlines at 1:1 on A4, moved in from
+# openings, holes, silkscreen and part outlines at 1:1 on US Letter, moved in from
 # the page corner (where printers can't print) and with a 100 mm ruler to
 # check the printer didn't scale it. Made from a copy: the board is unchanged.
 SHIFT = (40.0, 45.0)                      # board's top-left corner on the page, mm
@@ -142,9 +142,10 @@ for item in (list(copy.GetFootprints()) + list(copy.GetDrawings()) +
     item.Move(offset)
 x0, y0 = SHIFT
 label(copy, "Singing picture frame v2 - PCB at actual size (top view)", x0, 22, 4.0, left=True)
-label(copy, "Print at 100% / \"Actual size\" (turn off \"Fit to page\"). "
-      "Board: 84 x 56 mm. The ruler below must measure exactly 100 mm.",
+label(copy, "US Letter, landscape. Print at 100% / \"Actual size\" (turn off \"Fit to page\").",
       x0, 30, 2.5, left=True)
+label(copy, "Board: 84 x 56 mm. The ruler below must measure exactly 100 mm.",
+      x0, 35, 2.5, left=True)
 ry = y0 + 56 + 15                         # ruler under the board
 line(copy, x0, ry, x0 + 100, ry, 0.25)
 for i in range(101):
@@ -156,6 +157,11 @@ label(copy, "mm", x0 + 108, ry + 4, 2.5)
 with tempfile.TemporaryDirectory() as tmp:
     tmp_board = os.path.join(tmp, "actual_size.kicad_pcb")
     copy.Save(tmp_board)
+    with open(tmp_board) as f:                # US Letter page, landscape
+        text = f.read()
+    assert '(paper "A4")' in text
+    with open(tmp_board, "w") as f:
+        f.write(text.replace('(paper "A4")', '(paper "USLetter")', 1))
     run("pcb", "export", "pdf", "--mode-single", "--black-and-white", "--exclude-value",
         "--layers", "Edge.Cuts,F.Mask,F.Silkscreen,F.Fab,Dwgs.User",
         "--drill-shape-opt", "2", "-o", os.path.join(RENDERS, "actual_size.pdf"), tmp_board)
