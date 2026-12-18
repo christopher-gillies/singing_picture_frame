@@ -203,9 +203,16 @@ but **don't seat the supply on the rails as in version 1**. There it feeds both
 red rails directly; in version 2 those are the *switched* rails, after Q1, so the
 latch would be bypassed and everything would stay on.
 
+<img src="docs/v2/breadboard_supply.png" alt="Version 2 breadboard layout with the breadboard supply lifted off and wired in place of the battery" width="420">
+
+Everything on the breadboard is the same as the battery layout above; only the
+source of wires 11 and 12 changes.
+
 1. Lift the supply off the breadboard (or put it on a second breadboard) and set
    its jumper to **5V**.
-2. Wire it where the battery would go:
+2. Wire it where the battery would go, with male-to-female jumper wires on the
+   supply's pins (its output header, or the pins underneath that normally go
+   into the rails):
    - Supply **5V** to **a4** (in place of wire 11, Q1's emitter)
    - Supply **GND** to the **left blue (−) rail** (in place of wire 12)
 3. The supply's power button now does the job of the battery holder's switch.
