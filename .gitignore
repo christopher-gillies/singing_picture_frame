@@ -5,3 +5,4 @@
 pcb/*.kicad_prl
 pcb/*-backups/
 pcb/fp-info-cache
+__pycache__/
