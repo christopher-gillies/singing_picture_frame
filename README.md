@@ -3,14 +3,25 @@
 Arduino Nano + DFPlayer Mini + 8 Ω speaker + push button. Press the button to play
 the next track on the microSD card; press again while it plays to stop.
 
+There are two versions. Both use the same Nano, DFPlayer, speaker, microSD card and
+wires 1–8.
+
+| | [Version 1](#version-1-breadboard-power-supply) | [Version 2](#version-2-battery-with-soft-power-latch) |
+|---|---|---|
+| Power | Breadboard supply, 6.5–9 V barrel jack | 3 × AA battery holder with switch |
+| When idle | Always on, waiting for a press | Switched off: close to 0 mA |
+| Extra parts | None | 2 transistors, 4 resistors, 2 diodes, 1 capacitor (optional) |
+| Firmware | `src/main.cpp` (`-e nano`) | `v2/main.cpp` (`-e nano_v2`) |
+| Docs | `docs/schematic.png`, `docs/breadboard.png` | `docs/v2/` |
+
 ## Demo
 
-**[▶ Watch the demo video](docs/demo.mp4)** (39 s, with sound): the breadboard
-prototype playing the Christmas songs from `audio/`.
+**[▶ Watch the demo video](docs/demo.mp4)** (39 s, with sound): the version 1
+breadboard prototype playing the Christmas songs from `audio/`.
 
-<img src="docs/prototype.jpg" alt="Assembled breadboard prototype: power supply at the top, DFPlayer Mini with microSD card, push button, Arduino Nano at the bottom, speaker on the left" width="400">
+<img src="docs/prototype.jpg" alt="Assembled version 1 breadboard prototype: power supply at the top, DFPlayer Mini with microSD card, push button, Arduino Nano at the bottom, speaker on the left" width="400">
 
-## Wiring
+## Version 1: breadboard power supply
 
 Power comes from a breadboard supply (6.5–9 V barrel jack, both jumpers on **5V**).
 Wire numbers are the same in the schematic, the breadboard layout and both tables.
@@ -78,6 +89,130 @@ same rows, and each wire goes into a free hole in the same row on the same side.
 3. If you have a multimeter, check the rails with nothing attached: about 5 V from + to −.
 4. Make sure neither speaker wire touches GND.
 
+### Build and upload (version 1)
+
+**Unplug wire 1 first.** USB then powers the Nano; the breadboard supply powers
+only the DFPlayer. Leave wire 2 in place so both share ground. Unplug USB before
+putting wire 1 back.
+
+```sh
+pio run -e nano -t upload  # build and flash
+pio device monitor         # serial log at 115200 baud
+```
+
+If upload fails with `stk500_recv(): programmer is not responding`, your Nano has
+the old bootloader: use `-e nano_old` instead.
+
+## Version 2: battery with soft-power latch
+
+Version 2 runs from 3 × AA batteries and switches itself **completely off**
+between songs, so the batteries drain only while a song plays. A press switches
+the power on; the Nano holds it on while the song plays, then lets go. The
+transistors are from a standard kit: an S8550 (PNP) as the main switch and a
+2N3904 or PN2222 (NPN) to hold it on.
+
+The full write-up, including how transistors and diodes work, is in
+[`docs/v2/soft-power-latch.pdf`](docs/v2/soft-power-latch.pdf).
+
+### Schematic
+
+![Version 2 schematic](docs/v2/schematic.png)
+
+Ground symbols all join battery −, both blue rails, Nano GND and DFPlayer GND.
+
+### How it works
+
+1. **Off:** R2 holds Q1's base at battery +, so Q1 is off and nothing gets power.
+2. **Press:** the button pulls Q1's base low through D1 and R1. Q1 turns on and
+   the Nano starts.
+3. **Hold:** the Nano sets A0 high. Q2 turns on and keeps Q1's base low after you
+   let go. Hold the button until this happens, under a second.
+4. **Song ends:** the Nano sets A0 low, and everything switches off.
+
+The diodes keep the two jobs of the button apart. **D1** lets the button switch
+the power on, and stops the held-low control wire from making the Nano think the
+button is always pressed. **D2** lets the Nano see presses while it plays, and
+stops current leaking into the unpowered Nano while off, which could keep Q1
+partly on.
+
+### Breadboard layout
+
+The breadboard power supply is removed; the battery holder connects to the
+breadboard directly. The DFPlayer, Nano and wires 1–8 stay where they were in
+version 1.
+
+<img src="docs/v2/breadboard.png" alt="Version 2 breadboard layout" width="420">
+
+**Parts:**
+
+| Part | Value | Holes | Job |
+|------|-------|-------|-----|
+| Q1 | S8550 (PNP) | c4, c5, c6 | E, B, C from the top. Flat side facing column a |
+| Q2 | 2N3904 or PN2222 (NPN) | h9, h10, h11 | C, B, E from the top. Flat side facing column j |
+| R1 | 470 Ω | b5 to b9 | Limits Q1's base current |
+| R2 | 100 kΩ | e4 to e9 | Keeps Q1 off |
+| R3 | 10 kΩ | g6 to g10 | From the Nano's hold pin to Q2 |
+| R4 | 100 kΩ | i10 to i11, standing up | Keeps Q2 off while the Nano starts |
+| D1 | 1N4148 | c9 to c13, stripe at c13 | Button turns the power on |
+| D2 | 1N4148 | b18 to b13, stripe at b13 | Nano sees presses, no leak when off |
+| Button | | Legs in rows 13 and 15, columns d and g | Moved up from rows 42 and 44 |
+| C1 | 470 µF, 16 V (optional) | Right rails, row 22, stripe to blue (−) | Smooths loud sounds |
+
+**Wires** (1–8 are unchanged from version 1). First **remove the old wire 9**
+(b54 to b42) **and wire 10** (j44 to the rail).
+
+| Wire | From | To | Note |
+|------|------|----|------|
+| 9 | **a18** | **a54** (Nano D3) | Changed: now goes to D2, not the button |
+| 10 | **j15** (button) | Right blue (−) rail | Changed: button moved |
+| 11 | Battery + (red) | **a4** | New |
+| 12 | Battery − (black) | Left blue (−) rail | New |
+| 13 | **a6** (Q1 C) | Left red (+) rail | New: feeds the switched rails |
+| 14 | Left red rail | Right red rail | New: both red rails switched |
+| 15 | Left blue rail | Right blue rail | New |
+| 16 | **d9** | **f9** | New: crosses the centre gap |
+| 17 | **j11** (Q2 E) | Right blue (−) rail | New |
+| 18 | **i6** | **i60** (Nano A0) | New: the hold signal |
+
+### Before you switch on (version 2)
+
+- **Check the transistor legs.** E, B, C is the usual order, but makers vary.
+  Check the printing, or use a multimeter's transistor test. If your PN2222 is a
+  P2N2222A, its legs are reversed (C, B, E).
+- **Diode stripes** both face the button row (row 13).
+- **Test the latch with a multimeter:** in series with the battery, the circuit
+  should read close to 0 mA when off.
+- The S8550 loses about 0.3 V, so the boards get about 4.2 V. The firmware sets
+  the volume to 15 out of 30; raise it once you've heard it.
+- A P-channel logic-level MOSFET (e.g. NDP6020P) can later replace Q1 and R1 for
+  longer battery life: gate to the control wire, source to battery +, drain to
+  the switched rails. It loses only 0.01–0.02 V and needs almost no current to
+  stay on.
+
+### Build and upload (version 2)
+
+**Turn the battery holder's switch off before plugging in USB.** USB then powers
+everything through the Nano's 5V pin; you no longer need to unplug wire 1.
+
+```sh
+pio run -e nano_v2 -t upload   # old-bootloader Nano: -e nano_v2_old
+pio device monitor
+```
+
+What the firmware (`v2/main.cpp`) does:
+
+- Sets A0 high as its very first step, to latch the power on, then plays the next
+  song.
+- Ignores the button until the press that woke it is released, so that press
+  doesn't count as "stop".
+- Switches off (A0 low) when the song finishes, when you press the button again,
+  on a DFPlayer error, or after 5 minutes (`MAX_ON_MS`) in case "finished" never
+  arrives.
+- Keeps the last track number in EEPROM (memory that survives power-off), so each
+  press plays the next song instead of always track 1.
+- On USB power the latch can't switch anything off, so it logs
+  `Still running (USB power?)` and waits for the next press.
+
 ## microSD card
 
 - FAT16 or FAT32 (MBR partition table), up to 32 GB.
@@ -143,27 +278,10 @@ Old-bootloader clone? Use `-e hello_old`. If the port isn't found, check that yo
 user is in the `dialout` group (`groups`); if not, `sudo usermod -aG dialout $USER`
 and log out and back in.
 
-## Build and upload
-
-**Unplug wire 1 first.** USB then powers the Nano; the breadboard supply powers
-only the DFPlayer. Leave wire 2 in place so both share ground. Unplug USB before
-putting wire 1 back.
-
-```sh
-pio run -t upload          # build and flash
-pio device monitor         # serial log at 115200 baud
-```
-
-If upload fails with `stk500_recv(): programmer is not responding`, your Nano has
-the old bootloader:
-
-```sh
-pio run -e nano_old -t upload
-```
-
 ## Settings
 
-In `src/main.cpp`: `VOLUME` (0–30), pin numbers, debounce time.
+In `src/main.cpp` (version 1) or `v2/main.cpp` (version 2): `VOLUME` (0–30), pin
+numbers, debounce time. Version 2 also has `MAX_ON_MS`, the longest it stays on.
 
 ## References
 
