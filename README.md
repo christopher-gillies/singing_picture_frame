@@ -426,9 +426,17 @@ python3 pcb/check_board.py          # every pin against the circuit
 python3 pcb/export_jlcpcb.py        # Gerbers, BOM, CPL, renders and schematic images
 ```
 
-To look around, open `pcb/singing_frame.kicad_pro` in KiCad 9: it opens both the
-schematic and the board. Clicking a part or net in one highlights it in the
-other. You can edit there too, but the next script run will overwrite those
+To look around, open the project in KiCad 9 (from the repository folder):
+
+```sh
+kicad pcb/singing_frame.kicad_pro          # project window: open the schematic and board from it
+eeschema pcb/singing_frame.kicad_sch       # or just the schematic
+pcbnew pcb/singing_frame.kicad_pcb         # or just the board (Alt+3 for the 3D view)
+```
+
+Or start KiCad from the applications menu and use *File → Open Project*. With
+both the schematic and the board open, clicking a part or net in one highlights
+it in the other. You can edit there too, but the next script run will overwrite those
 edits. Once you've edited in KiCad, keep editing in KiCad (*Tools → Update PCB
 from Schematic* carries schematic changes to the board). To open it in **EasyEDA Pro**,
 use *File → Import → KiCad*. EasyEDA's importer may lag behind KiCad 9's file
