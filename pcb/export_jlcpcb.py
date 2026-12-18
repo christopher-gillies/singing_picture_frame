@@ -45,6 +45,19 @@ with tempfile.TemporaryDirectory() as tmp:
     shutil.make_archive(zip_base, "zip", tmp)
 
 # BOM and CPL from the footprints' LCSC fields
+# JLCPCB's models for single-row pin sockets and headers lie along X at 0 deg;
+# KiCad's run down Y. Without this the preview shows them turned 90 deg
+# across their holes.
+JLC_ROTATION_OFFSETS = {"PinSocket_1x": -90, "PinHeader_1x": -90}
+
+
+def jlc_rotation_offset(footprint_name):
+    for prefix, offset in JLC_ROTATION_OFFSETS.items():
+        if footprint_name.startswith(prefix):
+            return offset
+    return 0
+
+
 board = pcbnew.LoadBoard(BOARD)
 groups = defaultdict(list)
 placements = []
@@ -67,7 +80,7 @@ for fp in board.GetFootprints():
         f"{pcbnew.ToMM(cx):.3f}mm",
         f"{-pcbnew.ToMM(cy):.3f}mm",  # Gerber Y axis points up
         "Top" if fp.GetLayer() == pcbnew.F_Cu else "Bottom",
-        f"{fp.GetOrientationDegrees() % 360:.0f}",
+        f"{(fp.GetOrientationDegrees() + jlc_rotation_offset(name)) % 360:.0f}",
     ])
 
 
