@@ -14,6 +14,9 @@ wires 1–8.
 | Firmware | `src/main.cpp` (`-e nano`) | `v2/main.cpp` (`-e nano_v2`) |
 | Docs | `docs/schematic.png`, `docs/breadboard.png` | `docs/v2/` |
 
+Version 2 also has a [printed circuit board](#version-2-pcb) that JLCPCB can make
+and assemble, with sockets for the Nano and DFPlayer.
+
 ## Demo
 
 **[▶ Watch the demo video](docs/demo.mp4)** (39 s, with sound): the version 1
@@ -233,6 +236,129 @@ What the firmware (`v2/main.cpp`) does:
   press plays the next song instead of always track 1.
 - On USB power the latch can't switch anything off, so it logs
   `Still running (USB power?)` and waits for the next press.
+
+## Version 2 PCB
+
+A printed circuit board for version 2, ready to order from JLCPCB with most parts
+soldered on. The Nano and DFPlayer plug into sockets; the speaker plugs onto a
+2-pin header, and the battery holder's wires go into a screw terminal.
+
+<img src="docs/pcb/angle.png" alt="3D render of the version 2 PCB: Nano sockets at top left, DFPlayer sockets at top right, battery screw terminal bottom left, capacitor, speaker and button headers, 12 mm push button bottom right" width="640">
+
+| [Top](docs/pcb/top.png) | [Bottom](docs/pcb/bottom.png) |
+|---|---|
+| <img src="docs/pcb/top.png" width="320"> | <img src="docs/pcb/bottom.png" width="320"> |
+
+**Board:** 84 × 56 mm, 2 layers, ground poured on both sides, M3 mounting holes
+in the corners. The 3D button in the renders is a stand-in (KiCad has no 12 mm
+model); the footprint is the real one.
+
+### What's on it
+
+- **Nano:** USB socket at the left edge, so a cable reaches it with the board in
+  place. Plug it in with the USB end at the board's left edge.
+- **DFPlayer:** the SD card slot faces the right edge, so the card comes out
+  without unplugging anything. The notch points left, toward the Nano.
+- **BATTERY** screw terminal (bottom left): red wire to **+**, black to **−**. The
+  wire openings face the board edge.
+- **SPEAKER** header: either speaker wire on either pin.
+- **SW1**, a 12 mm push button, and the **BUTTON** header are wired in parallel:
+  use the soldered button, a button on wires plugged onto the header, or both.
+
+### Changes from the breadboard version 2
+
+- **Q1 is an AO3401A P-channel MOSFET** instead of the S8550: the upgrade the
+  [PDF](docs/v2/soft-power-latch.pdf) recommends. It drops about 0.02 V instead
+  of 0.3 V, so the boards get nearly the full battery voltage, and it needs no
+  base current, so R1 is gone. Its gate goes where the S8550's base (via R1) went.
+- All the small parts are surface-mount, for JLCPCB to place.
+- The firmware is unchanged: use `v2/main.cpp` (`-e nano_v2`).
+
+As before, **turn the battery holder's switch off before plugging in USB.** With
+the MOSFET, USB power can also reach the battery through Q1's built-in diode.
+
+### Connections
+
+| Net | Connects |
+|-----|----------|
+| BAT+ | Battery terminal +, Q1 source, R2 |
+| CTRL | Q1 gate, R2, Q2 collector, D1 anode |
+| VSW (switched +) | Q1 drain, Nano 5V, DFPlayer VCC, C1 + |
+| HOLD | Nano A0, R3 |
+| Q2B | R3, R4, Q2 base |
+| BTN | D1 cathode, D2 cathode, SW1, BUTTON header pin 1 |
+| D3 | Nano D3, D2 anode |
+| D11 / DF_RX | Nano D11, R5 (1 kΩ), DFPlayer RX |
+| D10 | Nano D10, DFPlayer TX |
+| SPK1, SPK2 | DFPlayer SPK1/SPK2, SPEAKER header |
+| GND | Battery −, Q2 emitter, R4, C1 −, SW1, BUTTON pin 2, Nano GND, DFPlayer GND (both) |
+
+### Parts (all from JLCPCB / LCSC)
+
+| Ref | Part | LCSC | JLCPCB type |
+|-----|------|------|-------------|
+| Q1 | AO3401A P-MOSFET, SOT-23 | C15127 | Basic |
+| Q2 | MMBT3904 NPN, SOT-23 | C20526 | Basic |
+| D1, D2 | 1N4148W, SOD-123 | C81598 | Basic |
+| R2, R4 | 100 kΩ 0805 | C149504 | Basic |
+| R3 | 10 kΩ 0805 | C17414 | Basic |
+| R5 | 1 kΩ 0805 | C17513 | Basic |
+| C1 | 470 µF 16 V electrolytic, SMD 8×10 mm | C2858857 | Extended |
+| SW1 | Omron B3F-4055, 12 × 12 mm push button | C84931 | Extended |
+| J1, J2 | 1×15 female header, 2.54 mm (Nano) | C22373901 | Extended |
+| J3, J4 | 1×8 female header, 2.54 mm (DFPlayer) | C22373894 | Extended |
+| J5, J7 | 1×2 male header, 2.54 mm (speaker, button) | C32713268 | Extended |
+| J6 | KF301-5.0-2P screw terminal | C474881 | Extended |
+
+Stock and Basic/Extended status were checked on JLCPCB in December 2026; they
+change, so the order page has the final word. Each Extended part type adds a
+small loading fee.
+
+### Ordering from JLCPCB
+
+The files are in `pcb/jlcpcb/`:
+
+| File | Upload as |
+|------|-----------|
+| `singing_frame_gerbers.zip` | The PCB (Gerbers and drill files) |
+| `bom.csv` | Assembly bill of materials |
+| `cpl.csv` | Assembly placement (pick and place) |
+
+1. On jlcpcb.com, start a PCB order and upload `singing_frame_gerbers.zip`.
+   The defaults are fine: 2 layers, 1.6 mm, HASL, any colour.
+2. Turn on **PCB Assembly**, top side. The sockets, terminal, button and headers
+   are through-hole: JLCPCB's **Standard** assembly can solder those; **Economic**
+   does only the surface-mount parts, leaving you to solder the through-hole
+   ones yourself (easy, and cheaper).
+3. Upload `bom.csv` and `cpl.csv`, and check that each line matched its LCSC part.
+4. **Check the placement preview carefully.** KiCad and JLCPCB sometimes disagree
+   about which way round a part is. In the preview, check:
+   - **Q1 and Q2:** the single pin of each SOT-23 points right.
+   - **D1 and D2:** the stripe (cathode) is on the right-hand end of both,
+     matching the board's silkscreen.
+   - **C1:** the **+** side faces left, next to the "+" mark.
+   - The sockets, terminal, button and headers sit over their holes.
+   If anything is turned, rotate it in the preview (90° steps) before ordering.
+
+### Editing the board
+
+The board is generated by a script, so changes are made there:
+
+```sh
+python3 pcb/generate_pcb.py      # writes pcb/singing_frame.kicad_pcb
+kicad-cli pcb drc pcb/singing_frame.kicad_pcb   # design rule check: expect 0 violations
+python3 pcb/export_jlcpcb.py     # Gerbers, BOM, CPL and the renders in docs/pcb/
+```
+
+You can also open `pcb/singing_frame.kicad_pro` in KiCad 9 and edit it there (but
+the next script run will overwrite those edits). To open it in **EasyEDA Pro**,
+use *File → Import → KiCad*. EasyEDA's importer may lag behind KiCad 9's file
+format; if the import fails, order with the files above, which JLCPCB takes
+directly.
+
+There is no schematic file for the PCB; the circuit is the
+[version 2 schematic](#schematic-1) with Q1 changed as described above, and the
+connections table lists every net.
 
 ## microSD card
 

@@ -1,2 +1,7 @@
 .pio/
 .vscode/
+
+# KiCad local state and backups
+pcb/*.kicad_prl
+pcb/*-backups/
+pcb/fp-info-cache
