@@ -203,10 +203,15 @@ but **don't seat the supply on the rails as in version 1**. There it feeds both
 red rails directly; in version 2 those are the *switched* rails, after Q1, so the
 latch would be bypassed and everything would stay on.
 
-<img src="docs/v2/breadboard_supply.png" alt="Version 2 breadboard layout with the breadboard supply lifted off and wired in place of the battery" width="420">
+The circuit is the same as the version 2 schematic, with the supply in place of
+the battery:
 
-Everything on the breadboard is the same as the battery layout above; only the
-source of wires 11 and 12 changes.
+![Version 2 schematic with the breadboard supply](docs/v2/schematic_supply.png)
+
+On the breadboard, everything is the same as the battery layout above; only the
+source of wires 11 and 12 changes:
+
+<img src="docs/v2/breadboard_supply.png" alt="Version 2 breadboard layout with the breadboard supply lifted off and wired in place of the battery" width="420">
 
 1. Lift the supply off the breadboard (or put it on a second breadboard) and set
    its jumper to **5V**.
