@@ -263,6 +263,27 @@ Q1 as the AO3401A MOSFET. Pins with the same label are connected: for example,
 every pin labelled `CTRL` is one net. The Nano and DFPlayer each appear as their
 two socket rows, with the module's pin names.
 
+### Opening in KiCad
+
+Install KiCad 9 (`sudo apt install kicad` on Debian or Raspberry Pi OS, or from
+[kicad.org](https://www.kicad.org/download/)). Then, from the repository folder:
+
+```sh
+kicad pcb/singing_frame.kicad_pro          # the whole project
+eeschema pcb/singing_frame.kicad_sch       # just the schematic
+pcbnew pcb/singing_frame.kicad_pcb         # just the board
+```
+
+`kicad` opens the project window: double-click `singing_frame.kicad_sch` for
+the schematic and `singing_frame.kicad_pcb` for the board. Or start KiCad from
+the applications menu and use *File → Open Project*.
+
+- **3D view:** in the board editor, press **Alt+3** (*View → 3D Viewer*).
+- **Cross-probing:** with both open, clicking a part or net in one highlights it
+  in the other.
+- **Checks:** *Inspect → Electrical Rules Checker* in the schematic, *Inspect →
+  Design Rules Checker* on the board (tick the schematic parity test).
+
 ### What's on it
 
 - **Nano:** USB socket at the left edge, so a cable reaches it with the board in
@@ -426,18 +447,8 @@ python3 pcb/check_board.py          # every pin against the circuit
 python3 pcb/export_jlcpcb.py        # Gerbers, BOM, CPL, renders and schematic images
 ```
 
-To look around, open the project in KiCad 9 (from the repository folder):
-
-```sh
-kicad pcb/singing_frame.kicad_pro          # project window: open the schematic and board from it
-eeschema pcb/singing_frame.kicad_sch       # or just the schematic
-pcbnew pcb/singing_frame.kicad_pcb         # or just the board (Alt+3 for the 3D view)
-```
-
-Or start KiCad from the applications menu and use *File → Open Project*. With
-both the schematic and the board open, clicking a part or net in one highlights
-it in the other. You can edit there too, but the next script run will overwrite those
-edits. Once you've edited in KiCad, keep editing in KiCad (*Tools → Update PCB
+You can also edit in KiCad (see [Opening in KiCad](#opening-in-kicad)), but
+the next script run will overwrite those edits. Once you've edited in KiCad, keep editing in KiCad (*Tools → Update PCB
 from Schematic* carries schematic changes to the board). To open it in **EasyEDA Pro**,
 use *File → Import → KiCad*. EasyEDA's importer may lag behind KiCad 9's file
 format; if the import fails, order with the files above, which JLCPCB takes
