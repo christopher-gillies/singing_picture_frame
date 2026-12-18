@@ -54,7 +54,9 @@ for fp in board.GetFootprints():
         continue  # mounting holes
     lcsc = fp.GetFieldText("LCSC")
     name = fp.GetFPID().GetLibItemName().wx_str()
-    groups[(fp.GetValue(), name, lcsc)].append(ref)
+    # One row per LCSC part: JLCPCB rejects a part number that appears on
+    # more than one line ("multiple lines match the same part number").
+    groups[lcsc].append((ref, fp.GetValue(), name))
     # JLCPCB places parts by their centre. Headers, the terminal and the button
     # have their KiCad origin on pin 1, so use the middle of the pads instead.
     xs = [p.GetPosition().x for p in fp.Pads()]
@@ -77,8 +79,15 @@ def refkey(r):
 with open(os.path.join(OUT, "bom.csv"), "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
-    for (value, name, lcsc), refs in sorted(groups.items(), key=lambda g: refkey(sorted(g[1], key=refkey)[0])):
-        w.writerow([value, ",".join(sorted(refs, key=refkey)), name, lcsc])
+    rows = []
+    for lcsc, parts in groups.items():
+        parts.sort(key=lambda p: refkey(p[0]))
+        values = list(dict.fromkeys(p[1] for p in parts))
+        names = list(dict.fromkeys(p[2] for p in parts))
+        assert len(names) == 1, f"{lcsc} used with different footprints: {names}"
+        rows.append([" / ".join(values), ",".join(p[0] for p in parts), names[0], lcsc])
+    for row in sorted(rows, key=lambda r: refkey(r[1].split(",")[0])):
+        w.writerow(row)
 
 with open(os.path.join(OUT, "cpl.csv"), "w", newline="") as f:
     w = csv.writer(f)
