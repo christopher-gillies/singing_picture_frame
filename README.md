@@ -24,12 +24,13 @@ breadboard prototype playing the Christmas songs from `audio/`.
 
 <img src="docs/prototype.jpg" alt="Assembled version 1 breadboard prototype: power supply at the top, DFPlayer Mini with microSD card, push button, Arduino Nano at the bottom, speaker on the left" width="400">
 
-**[▶ Watch the version 2 demo](docs/v2/demo.mp4)** (47 s, with sound): version 2
+**[▶ Watch the version 2 demo](docs/v2/demo.mp4)** (44 s, with sound): version 2
 on the breadboard, powered by the breadboard supply on its own small breadboard
-in place of the batteries. A press switches it on, the song keeps playing after
-the button is let go, and it switches itself off at the end.
+in place of the batteries. A press switches it on and the first song starts about
+1.5 s later, keeping on after the button is let go. At the end of the song it
+switches itself off, and the next press plays the next song.
 
-<img src="docs/v2/prototype_supply.jpg" alt="Version 2 breadboard prototype playing: the breadboard supply sits on a separate small breadboard on the left, wired to the main breadboard with the latch transistors at the top, DFPlayer in the middle and Nano at the bottom; speaker and multimeter beside it" width="560">
+<img src="docs/v2/prototype_supply.jpg" alt="Version 2 breadboard prototype playing: the latch transistors, resistors and button on the left, DFPlayer in the middle and Nano at the bottom right, both lit; the breadboard supply's small breadboard at the left edge and the speaker in front" width="560">
 
 ## Version 1: breadboard power supply
 
