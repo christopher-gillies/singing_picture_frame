@@ -198,6 +198,11 @@ version 1.
 
 ### Testing with the breadboard supply
 
+**Printable build sheet:** [`docs/v2/build_sheet_supply.pdf`](docs/v2/build_sheet_supply.pdf)
+(US Letter, 2 pages: the schematic and parts to gather, then the breadboard layout
+with a checkbox for every part and wire). Regenerate it with
+`python3 tools/make_build_sheet.py`.
+
 You can try version 2 on the version 1 breadboard supply before using batteries,
 but **don't seat the supply on the rails as in version 1**. There it feeds both
 red rails directly; in version 2 those are the *switched* rails, after Q1, so the
