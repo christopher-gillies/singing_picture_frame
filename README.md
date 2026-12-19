@@ -383,7 +383,7 @@ The files are in `pcb/jlcpcb/`:
 
 | File | Upload as |
 |------|-----------|
-| `singing_frame_gerbers.zip` | The PCB (Gerbers and drill files) |
+| `singing_frame_gerbers.zip` | The PCB: Gerbers, plus separate drill files for plated (PTH) and unplated (NPTH, the mounting holes) holes |
 | `bom.csv` | Assembly bill of materials |
 | `cpl.csv` | Assembly placement (pick and place) |
 

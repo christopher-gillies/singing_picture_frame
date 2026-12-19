@@ -38,8 +38,11 @@ os.makedirs(RENDERS, exist_ok=True)
 with tempfile.TemporaryDirectory() as tmp:
     run("pcb", "export", "gerbers", "--layers", LAYERS, "--no-protel-ext",
         "-o", tmp + "/", BOARD)
+    # Separate PTH and NPTH files (the 3.2 mm mounting holes are NPTH), as
+    # JLCPCB's KiCad guide asks.
     run("pcb", "export", "drill", "--format", "excellon", "--drill-origin", "absolute",
-        "--excellon-units", "mm", "--generate-map", "--map-format", "gerberx2",
+        "--excellon-units", "mm", "--excellon-separate-th",
+        "--generate-map", "--map-format", "gerberx2",
         "-o", tmp + "/", BOARD)
     zip_base = os.path.join(OUT, "singing_frame_gerbers")
     shutil.make_archive(zip_base, "zip", tmp)
