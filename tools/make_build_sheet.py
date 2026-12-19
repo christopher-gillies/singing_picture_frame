@@ -10,12 +10,15 @@ Needs reportlab and the Liberation Sans fonts (fonts-liberation).
 """
 from pathlib import Path
 
+from PIL import Image, ImageDraw, ImageFont
+
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.lib.utils import ImageReader
 from reportlab.platypus import Flowable, Frame, Paragraph, Spacer, Table, TableStyle
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -57,8 +60,37 @@ class Box(Flowable):
         self.width = self.height = size
 
     def draw(self):
+        self.canv.setStrokeColor(colors.black)
         self.canv.setLineWidth(0.7)
         self.canv.rect(0, 0, self.size, self.size)
+
+
+def for_print(path, rails=False):
+    """The picture, made readable on a black-and-white printer.
+
+    Strong colours are darkened so coloured lines and labels print dark grey
+    rather than pale grey (pale fills such as the Nano's are left alone). With
+    rails=True, + and - tags are added along the breadboard's power rails, since
+    red and blue print as the same grey.
+    """
+    im = Image.open(path).convert("RGB")
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b = px[x, y]
+            if max(r, g, b) - min(r, g, b) > 60:
+                px[x, y] = (int(r * 0.7), int(g * 0.7), int(b * 0.7))
+    if rails:
+        draw = ImageDraw.Draw(im)
+        font = ImageFont.truetype(str(FONT_DIR / "LiberationSans-Bold.ttf"), 17)
+        row1_y, row_pitch = 383, 25.66            # breadboard row 1, and the row spacing
+        rail_x = {162: "+", 210: "−", 573: "+", 624: "−"}
+        for row in (17, 27, 42, 57):              # rows where no wire crosses a rail
+            y = row1_y + (row - 0.5) * row_pitch  # between two rows of holes
+            for x, sign in rail_x.items():
+                draw.ellipse((x - 9, y - 9, x + 9, y + 9), fill="white", outline="black", width=2)
+                draw.text((x, y), sign, fill="black", font=font, anchor="mm")
+    return ImageReader(im)
 
 
 def P(text, st=CELL):
@@ -160,7 +192,7 @@ def page1(c):
     draw_h = draw_w * ih / iw
     img_top = top - 0.72 * inch
     img_x = MARGIN + (w - draw_w) / 2
-    c.drawImage(str(img), img_x, img_top - draw_h, draw_w, draw_h)
+    c.drawImage(for_print(img), img_x, img_top - draw_h, draw_w, draw_h)
     c.setStrokeColor(colors.HexColor("#cccccc"))
     c.rect(img_x, img_top - draw_h, draw_w, draw_h)
 
@@ -239,14 +271,15 @@ def page2(c):
     iw, ih = 650, 2064
     draw_h = top - bottom
     draw_w = draw_h * iw / ih
-    c.drawImage(str(img), MARGIN, bottom, draw_w, draw_h)
+    c.drawImage(for_print(img, rails=True), MARGIN, bottom, draw_w, draw_h)
 
     x = MARGIN + draw_w + 0.2 * inch
     w = PAGE_W - MARGIN - x
     fill(c, x, bottom, w, top - bottom, [
         P("Breadboard build checklist", TITLE),
         Spacer(1, 2),
-        P("Supply off while you wire. Tick each box as you go.", SUB),
+        P("Supply off while you wire. Tick each box as you go. "
+          "The round + and − tags mark the power rails.", SUB),
         Spacer(1, 6),
         P("1. Parts", H2),
         Spacer(1, 2),
