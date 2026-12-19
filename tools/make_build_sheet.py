@@ -168,7 +168,7 @@ GATHER_RIGHT = [
     ("R2", "100 kΩ (brown black yellow)"),
     ("R3", "10 kΩ (brown black orange)"),
     ("R4", "100 kΩ (brown black yellow)"),
-    ("1 kΩ", "Resistor, brown black red: on the DFPlayer RX wire"),
+    ("R5", "1 kΩ (brown black red): on the DFPlayer RX wire"),
     ("D1", "1N4148 diode"),
     ("D2", "1N4148 diode"),
     ("C1", "470 µF, 16 V electrolytic (optional)"),
@@ -231,7 +231,7 @@ PLACE = [
     ("D1", "c9 to c13", "Stripe at c13"),
     ("D2", "b18 to b13", "Stripe at b13"),
     ("Button", "Rows 13, 15; d and g", ""),
-    ("1 kΩ", "b26 to b31", "DFPlayer RX"),
+    ("R5", "b26 to b31", "1 kΩ, to DFPlayer RX"),
     ("C1", "Right rails, row 22", "Optional. Stripe to blue (−)"),
 ]
 
@@ -240,7 +240,7 @@ WIRES = [
     ("2", "Right blue (−) rail", "j50 (Nano GND)"),
     ("3", "Left red (+) rail", "a30 (DFPlayer VCC)"),
     ("4", "Right blue (−) rail", "j36 (DFPlayer GND)"),
-    ("5", "a62 (Nano D11)", "a26 (to the 1 kΩ)"),
+    ("5", "a62 (Nano D11)", "a26 (to R5)"),
     ("6", "a61 (Nano D10)", "a32 (DFPlayer TX)"),
     ("7", "Speaker wire", "a35 (SPK2)"),
     ("8", "Other speaker wire", "a37 (SPK1)"),

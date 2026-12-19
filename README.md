@@ -163,6 +163,7 @@ version 1.
 | D1 | 1N4148 | c9 to c13, stripe at c13 | Button turns the power on |
 | D2 | 1N4148 | b18 to b13, stripe at b13 | Nano sees presses, no leak when off |
 | Button | | Legs in rows 13 and 15, columns d and g | Moved up from rows 42 and 44 |
+| R5 | 1 kΩ | b26 to b31 | Unchanged from version 1 (the resistor on wire 5); named R5 to match the PCB |
 | C1 | 470 µF, 16 V (optional) | Right rails, row 22, stripe to blue (−) | Smooths loud sounds |
 
 **Wires** (1–8 are unchanged from version 1). First **remove the old wire 9**
