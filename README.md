@@ -24,6 +24,13 @@ breadboard prototype playing the Christmas songs from `audio/`.
 
 <img src="docs/prototype.jpg" alt="Assembled version 1 breadboard prototype: power supply at the top, DFPlayer Mini with microSD card, push button, Arduino Nano at the bottom, speaker on the left" width="400">
 
+**[▶ Watch the version 2 demo](docs/v2/demo.mp4)** (47 s, with sound): version 2
+on the breadboard, powered by the breadboard supply on its own small breadboard
+in place of the batteries. A press switches it on, the song keeps playing after
+the button is let go, and it switches itself off at the end.
+
+<img src="docs/v2/prototype_supply.jpg" alt="Version 2 breadboard prototype playing: the breadboard supply sits on a separate small breadboard on the left, wired to the main breadboard with the latch transistors at the top, DFPlayer in the middle and Nano at the bottom; speaker and multimeter beside it" width="560">
+
 ## Version 1: breadboard power supply
 
 Power comes from a breadboard supply (6.5–9 V barrel jack, both jumpers on **5V**).
@@ -234,6 +241,54 @@ comfortable for them. To check the off current, measure in the wire to a4, not a
 the barrel jack: the supply's own LED and regulator draw a few mA. With the frame
 off, the a4 wire should read close to 0 mA. To switch to batteries, move just
 those two wires back to the battery holder.
+
+### Troubleshooting (version 2)
+
+If the songs play when the supply powers the rails directly, the Nano, DFPlayer,
+firmware and wires 1–10 are fine, and the fault is in the latch. Check each
+resistor's value **out of the breadboard** first: measured in place, other paths
+through the circuit make it read low. On a meter's 200k setting the display is in
+kΩ, so 10 kΩ reads about 10 and 100 kΩ about 100.
+
+Then measure voltages with the frame on the supply, black probe on the left blue
+rail. The first wrong reading points to the fault.
+
+**Nothing comes on, even while the button is held** (the turn-on path):
+
+| Red probe at | Should read | If it's wrong |
+|---|---|---|
+| a4 (Q1 E) | ~5 V | Wire 11 or wire 12 |
+| a13 (button), held | ~0 V | The button isn't grounded: wire 10 (j15 to the right blue rail), wire 15 (left blue rail to right blue rail), or a button leg out of row 13 or 15 |
+| a9 (control line), held | ~0.7 V | D1 backwards (stripe at c13) |
+| a5 (Q1 B), held | ~4.3 V | R1 not from b5 to b9 |
+| a6 (Q1 C), held | ~4.8 V | Q1 the wrong part or turned round (S8550, flat side to column a) |
+| Both red rails, held | ~4.8 V | Wire 13 or wire 14 |
+
+Without a meter: a jumper from a9 to the blue rail should switch everything on. If
+it does, the fault is on the button side (D1, the button, wires 10 and 15). If it
+doesn't, a jumper from a4 to a6 bypasses Q1: if that works, check Q1 and R1;
+if not, check wires 11–14.
+
+**It plays while the button is held, but goes off when you let go** (the hold
+path). Hold until the song plays, keep holding, and measure:
+
+| Red probe at | Should read | If it's wrong |
+|---|---|---|
+| i6 (A0 end of R3) | ~4.5 V | Wire 18 (i6 to Nano A0, i60), or the Nano isn't running `v2/main.cpp` |
+| h10 (Q2 B) | ~0.7 V | About 0.45 V: **R3 and R4 swapped** (5 V × 10k ÷ 110k). R3 is 10 kΩ, R4 is 100 kΩ |
+| h9 (Q2 C) | ~0.1–0.2 V | About 0.7 V: Q2 isn't switching on. It's turned round, or wire 17 (j11 to the right blue rail) is missing. (0.7 V is the button pulling the line down through D1, not Q2) |
+| a9 | the same as h9 | Wire 16 (d9 to f9) |
+
+The first version 2 breadboard build had three faults, found in this order:
+
+1. **Q2 backwards.** A 2N3904 held with its flat, printed face toward you, legs
+   down, reads E, B, C from left to right: C in h9, B in h10, E in h11, so the
+   flat face points toward column j.
+2. **The button not grounded.** Its leg read about 4.2 V with the button held. On
+   the version 1 layout the supply fed both blue rails itself; with the supply
+   off the board, wire 15 is the only ground for the right-hand side.
+3. **R3 and R4 swapped.** Q2's base read 0.46 V, the 10k-and-100k divider, too low
+   to turn Q2 on. With them swapped back it latched straight away.
 
 ### Build and upload (version 2)
 
