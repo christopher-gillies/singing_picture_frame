@@ -28,6 +28,8 @@ constexpr uint8_t PIN_HOLD = A0;    // HIGH keeps the power latched on
 
 constexpr uint8_t VOLUME = 15;      // 0..30; the boards get about 4.2 V
 constexpr unsigned long DEBOUNCE_MS = 30;
+// Longest wait for the DFPlayer's "card online" message after power-up.
+constexpr unsigned long DFPLAYER_BOOT_MS = 3000;
 // Switch off after this long even if "finished" never arrives
 // (no card, a missed message, a very long file).
 constexpr unsigned long MAX_ON_MS = 5UL * 60UL * 1000UL;
@@ -129,18 +131,30 @@ void setup() {
   mp3Serial.begin(9600);
 
   Serial.println(F("Singing picture frame v2 starting..."));
-  delay(1000);  // give the DFPlayer time to boot and read the card
 
-  if (!player.begin(mp3Serial, /*isACK=*/true, /*doReset=*/true)) {
-    Serial.println(F("DFPlayer not responding. Check wires 3-6 and the microSD card."));
-    // Keep going: the player sometimes answers late. MAX_ON_MS still
-    // switches the power off if nothing ever plays.
+  // Don't reset the DFPlayer: it has only just powered up with the Nano, and
+  // a reset reboots it, which makes its amplifier pop a second time. Instead
+  // wait for the message it sends by itself once it has read the card.
+  // The defaults (normal EQ, microSD as the source) need no commands either.
+  player.begin(mp3Serial, /*isACK=*/true, /*doReset=*/false);
+  player.setTimeOut(500);
+  const unsigned long startMs = millis();
+  bool online = false;
+  while (!online && millis() - startMs < DFPLAYER_BOOT_MS) {
+    online = player.available() && player.readType() == DFPlayerCardOnline;
+  }
+  if (online) {
+    Serial.print(F("DFPlayer ready after "));
+    Serial.print(millis() - startMs);
+    Serial.println(F(" ms"));
+  } else {
+    // Normal on USB, where the DFPlayer was already on and says nothing.
+    // Otherwise check wires 3-6 and the microSD card. Keep going either
+    // way: MAX_ON_MS still switches the power off if nothing ever plays.
+    Serial.println(F("No start-up message from the DFPlayer; carrying on"));
   }
 
-  player.setTimeOut(500);
   player.volume(VOLUME);
-  player.EQ(DFPLAYER_EQ_NORMAL);
-  player.outputDevice(DFPLAYER_DEVICE_SD);
 
   trackCount = player.readFileCounts();
   Serial.print(F("Tracks on card: "));
