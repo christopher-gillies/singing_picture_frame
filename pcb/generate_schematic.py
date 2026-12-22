@@ -66,6 +66,7 @@ def row_symbol(name, pins, side, descr):
         for i, p in enumerate(pins)]
 
     def prop(k, v, x, y, hide=False):
+        """One text field of the symbol."""
         eff = ["effects", ["font", ["size", 1.27, 1.27]],
                ["justify", "left" if side == "left" else "right"]]
         if hide:
@@ -107,6 +108,7 @@ OWN = {
 
 
 def get_symbol(lib_id):
+    """A symbol from this project's own set, or from KiCad's libraries."""
     lib, name = lib_id.split(":")
     if lib == PROJECT:
         s = copy.deepcopy(OWN[name])
@@ -221,6 +223,7 @@ for ref, (lib_id, _v, _f, _l, (x, y), rot, mir, _fl) in PARTS.items():
 
 
 def P(ref, pin):
+    """Position of a pin, given the part and the pin name."""
     return pinpos[(ref, pin_number[ref][pin])]
 
 
@@ -322,6 +325,7 @@ parent = {}
 
 
 def root(k):
+    """Union-find: the point that stands for everything connected to k."""
     while parent.setdefault(k, k) != k:
         k = parent[k]
     return k
@@ -376,6 +380,7 @@ lib_syms = {}
 
 
 def instance(ref, lib_id, sym, value, x, y, rot, mir, fields, extra_props=()):
+    """Place a symbol on the sheet, with its reference, value and other fields."""
     lib_syms[lib_id] = sym
     inst = ["symbol", ["lib_id", Q(lib_id)], ["at", x, y, rot]]
     if mir:

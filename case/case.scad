@@ -63,8 +63,10 @@ lid_posts = [for (x = [post/2, inner_w - post/2], y = [post/2, inner_h - post/2]
 clamp_pts = [[11, speaker_short/2 + 6.5], [-11, -speaker_short/2 - 6.5]];
 clamp_z = ledge + speaker_depth;
 
+// Plate w x h x t with rounded corners
 module rrect(w, h, r, t) linear_extrude(t) translate([r, r]) offset(r) square([w - 2*r, h - 2*r]);
 
+// Empty box: walls and front face
 module shell() {
     difference() {
         translate([-wall, -wall, -floor_t]) hull() {
@@ -75,6 +77,7 @@ module shell() {
     }
 }
 
+// Pocket, ledge and clamp posts for the speaker
 module speaker_mount() {
     translate([spk_x, spk_y, 0]) {
         difference() {
@@ -93,6 +96,7 @@ module speaker_mount() {
     }
 }
 
+// Holes in front of the speaker, to subtract
 module grille() {
     pitch = 4;
     translate([spk_x, spk_y, -floor_t - 1])
@@ -103,6 +107,7 @@ module grille() {
         }
 }
 
+// Low walls that locate the battery holder
 module battery_ribs() {
     h = 8;  l = 12;
     // The box's left wall holds that end; ribs hold the other three sides.
@@ -114,6 +119,7 @@ module battery_ribs() {
     }
 }
 
+// The printed box, front face down
 module box() {
     difference() {
         union() {

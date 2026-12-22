@@ -22,8 +22,12 @@ ImageDraw.Draw(out).rectangle([0, T, 150, T + 90], fill=WHITE)
 top_h = T + 96
 hi = Image.new("RGB", (W * S, top_h * S), WHITE)
 d = ImageDraw.Draw(hi)
-def font(style, size): return ImageFont.truetype(F + style + ".ttf", size * S)
-def sc(*v): return [int(round(a * S)) for a in v]
+def font(style, size):
+    """A Liberation Sans font, scaled up by S."""
+    return ImageFont.truetype(F + style + ".ttf", size * S)
+def sc(*v):
+    """Coordinates scaled up by S, as whole pixels."""
+    return [int(round(a * S)) for a in v]
 
 # supply module
 bx0, by0, bx1, by1 = 13, 14, 290, 160

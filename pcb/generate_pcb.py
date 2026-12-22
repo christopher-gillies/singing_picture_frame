@@ -32,6 +32,7 @@ def symbol_path(ref):
 
 
 def mm(x, y):
+    """A KiCad point from x and y in millimetres."""
     return pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y))
 
 
@@ -190,6 +191,7 @@ for ref, value, lib, name, lcsc, x, y, rot, padnets in PARTS:
 
 
 def pad_xy(ref, num):
+    """Position in mm of pad num on part ref."""
     p = next(p for p in footprints[ref].Pads() if p.GetNumber() == str(num))
     v = p.GetPosition()
     return round(pcbnew.ToMM(v.x), 2), round(pcbnew.ToMM(v.y), 2)
@@ -248,6 +250,7 @@ def track(points, netname, width=SIGNAL, layer=pcbnew.F_Cu):
 
 
 def via(x, y, netname):
+    """Add a via (0.8 mm wide, 0.4 mm hole) on the named net."""
     v = pcbnew.PCB_VIA(board)
     v.SetPosition(mm(x, y))
     v.SetDrill(pcbnew.FromMM(0.4))
@@ -341,6 +344,7 @@ def text(s, x, y, size=1.0, layer=pcbnew.F_SilkS, rot=0):
 
 
 def box(x1, y1, x2, y2, layer=pcbnew.F_SilkS):
+    """Draw a rectangle outline, on the front silkscreen by default."""
     for a, b in [((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x2, y2), (x1, y2)), ((x1, y2), (x1, y1))]:
         s = pcbnew.PCB_SHAPE(board)
         s.SetShape(pcbnew.SHAPE_T_SEGMENT)

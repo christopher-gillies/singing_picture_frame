@@ -61,6 +61,7 @@ CIRCUIT = {
 
 
 def resolve(name):
+    """Turn a pin name used in the net list, or "REF.number", into (ref, pad number)."""
     if name in pin:
         return pin[name]
     ref, num = name.rsplit(".", 1)

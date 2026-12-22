@@ -301,6 +301,10 @@ pio run -e nano_v2 -t upload   # old-bootloader Nano: -e nano_v2_old
 pio device monitor
 ```
 
+There is also a version of this firmware **without the Arduino framework**, in
+[`v2_bare/`](v2_bare/README.md) (`-e nano_v2_bare`). It does the same on the same
+wiring in half the flash. It passes a simulator test but has not run on a real Nano yet.
+
 What the firmware (`v2/main.cpp`) does:
 
 - Sets A0 high as its very first step, to latch the power on, then plays the next
@@ -670,6 +674,9 @@ In `src/main.cpp` (version 1) or `v2/main.cpp` (version 2): `VOLUME` (0–30), p
 numbers, debounce time. Version 2 also has `MAX_ON_MS`, the longest it stays on.
 
 ## References
+
+Copies of the datasheets are in [`docs/datasheets/`](docs/datasheets/README.md),
+with what each one is used for.
 
 **Arduino Nano**
 - [Product docs](https://docs.arduino.cc/hardware/nano/)

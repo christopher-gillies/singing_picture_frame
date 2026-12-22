@@ -28,6 +28,7 @@ LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge
 
 
 def run(*args):
+    """Run kicad-cli with these arguments; stop if it fails."""
     subprocess.run(["kicad-cli", *args], check=True, stdout=subprocess.DEVNULL)
 
 
@@ -59,6 +60,7 @@ JLC_ROTATION_OFFSETS = {"PinSocket_1x": -90, "PinHeader_1x": -90,
 
 
 def jlc_rotation_offset(footprint_name):
+    """Degrees to add to KiCad's rotation so JLCPCB places this footprint correctly."""
     for prefix, offset in JLC_ROTATION_OFFSETS.items():
         if footprint_name.startswith(prefix):
             return offset
@@ -92,6 +94,7 @@ for fp in board.GetFootprints():
 
 
 def refkey(r):
+    """Sort key that puts R2 before R10."""
     head = r.rstrip("0123456789")
     return head, int(r[len(head):])
 
@@ -139,10 +142,12 @@ LAYER = pcbnew.Dwgs_User                  # drawing-only layer, never in the Ger
 
 
 def mm(x, y):
+    """A KiCad point from x and y in millimetres."""
     return pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y))
 
 
 def line(b, x1, y1, x2, y2, w=0.15):
+    """Draw a line on LAYER of board b. Sizes in mm."""
     s = pcbnew.PCB_SHAPE(b)
     s.SetShape(pcbnew.SHAPE_T_SEGMENT)
     s.SetStart(mm(x1, y1))
@@ -153,6 +158,7 @@ def line(b, x1, y1, x2, y2, w=0.15):
 
 
 def label(b, text, x, y, size=2.5, left=False):
+    """Draw text on LAYER of board b, centred on (x, y) unless left is true."""
     t = pcbnew.PCB_TEXT(b)
     t.SetText(text)
     t.SetLayer(LAYER)

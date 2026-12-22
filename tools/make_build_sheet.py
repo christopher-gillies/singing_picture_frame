@@ -39,6 +39,7 @@ NOTE_EDGE = colors.HexColor("#e0b040")
 
 
 def style(size, bold=False, color=colors.black, leading=None):
+    """A paragraph style in the Liberation Sans font."""
     return ParagraphStyle("s", fontName="Sans-Bold" if bold else "Sans", fontSize=size,
                           leading=leading or size * 1.22, textColor=color)
 
@@ -55,11 +56,13 @@ class Box(Flowable):
     """An empty checkbox."""
 
     def __init__(self, size=8):
+        """size: the length of a side, in points."""
         super().__init__()
         self.size = size
         self.width = self.height = size
 
     def draw(self):
+        """Called by reportlab to draw the box."""
         self.canv.setStrokeColor(colors.black)
         self.canv.setLineWidth(0.7)
         self.canv.rect(0, 0, self.size, self.size)
@@ -94,6 +97,7 @@ def for_print(path, rails=False):
 
 
 def P(text, st=CELL):
+    """A paragraph of text."""
     return Paragraph(text, st)
 
 
@@ -117,6 +121,7 @@ def check_table(header, rows, widths, bold_first=True):
 
 
 def note(text, width):
+    """A shaded box of text, this wide."""
     t = Table([[P(text, NOTE)]], colWidths=[width])
     t.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), NOTE_BG),
@@ -130,6 +135,7 @@ def note(text, width):
 
 
 def fill(c, x, y, w, h, flowables):
+    """Lay flowables out in a box on the page; stop if they don't fit."""
     frame = Frame(x, y, w, h, leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
     pending = list(flowables)
     frame.addFromList(pending, c)  # removes what it draws; leaves what didn't fit
@@ -137,6 +143,7 @@ def fill(c, x, y, w, h, flowables):
 
 
 def footer(c, page):
+    """The line at the bottom of each page."""
     c.setFont("Sans", 7.5)
     c.setFillColor(GREY)
     c.drawString(MARGIN, 0.32 * inch,
@@ -176,6 +183,7 @@ GATHER_RIGHT = [
 
 
 def page1(c):
+    """Page 1: schematic and parts to gather."""
     top = PAGE_H - MARGIN
     w = PAGE_W - 2 * MARGIN
     fill(c, MARGIN, top - 0.62 * inch, w, 0.62 * inch, [
@@ -265,6 +273,7 @@ FINAL = [
 
 
 def page2(c):
+    """Page 2: breadboard picture and the checklist."""
     top = PAGE_H - MARGIN
     bottom = 0.5 * inch
     img = V2 / "breadboard_supply.png"
@@ -304,6 +313,7 @@ def page2(c):
 
 
 def main():
+    """Write the PDF."""
     from reportlab.pdfgen.canvas import Canvas
     c = Canvas(str(OUT), pagesize=letter, invariant=1)
     c.setTitle("Singing picture frame: version 2 build sheet (breadboard supply)")

@@ -14,6 +14,7 @@ class Q(str):
 
 
 def parse(text):
+    """Turn s-expression text into nested lists. Quoted strings become Q."""
     toks = re.findall(r'"(?:\\.|[^"\\])*"|[()]|[^\s()"]+', text)
     stack = [[]]
     for t in toks:
@@ -30,11 +31,13 @@ def parse(text):
 
 
 def fmt(v):
+    """A number as KiCad writes it: at most 4 decimals, no trailing zeros."""
     s = f"{v:.4f}".rstrip("0").rstrip(".")
     return "0" if s == "-0" else s
 
 
 def dump(x, depth=0):
+    """Turn nested lists back into s-expression text. The reverse of parse()."""
     if isinstance(x, Q):
         return '"' + x.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
     if isinstance(x, (int, float)):
@@ -51,6 +54,7 @@ def dump(x, depth=0):
 
 
 def find(node, key):
+    """All direct children of node whose first item is key."""
     return [c for c in node if isinstance(c, list) and c and c[0] == key]
 
 
@@ -80,6 +84,7 @@ def lib_symbol(lib_id):
 
 
 def pins_of(sym):
+    """A symbol's pins: position, name and number."""
     out = []
     for sub in find(sym, "symbol"):
         for p in find(sub, "pin"):
@@ -104,10 +109,12 @@ def place(dx, dy, rot, mirror):
 
 
 def key(p):
+    """A point rounded to 0.01 mm, so equal positions compare equal."""
     return (round(p[0], 2), round(p[1], 2))
 
 
 def on_segment(p, a, b):
+    """True if p is on the wire a-b, not counting its ends."""
     (x, y), (x1, y1), (x2, y2) = p, a, b
     if abs(x1 - x2) < 1e-6:
         return abs(x - x1) < 1e-6 and min(y1, y2) + 1e-6 < y < max(y1, y2) - 1e-6
@@ -117,6 +124,7 @@ def on_segment(p, a, b):
 
 
 def effects(size=1.27, justify=None, hide=False):
+    """Text size, alignment and visibility, as KiCad stores them."""
     e = ["effects", ["font", ["size", size, size]]]
     if justify and justify != "center":
         e.append(["justify"] + justify.split())
@@ -126,4 +134,5 @@ def effects(size=1.27, justify=None, hide=False):
 
 
 def stroke(kind="default", width=0):
+    """Line style and width, as KiCad stores them."""
     return ["stroke", ["width", width], ["type", kind]]

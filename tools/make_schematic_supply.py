@@ -21,8 +21,12 @@ for box in [(30, 953, 330, 1037), (85, 1037, 330, 1062), (130, 55, 245, 86), (0,
 
 hi = im.resize((W * S, H * S), Image.NEAREST)
 d = ImageDraw.Draw(hi)
-def font(style, size): return ImageFont.truetype(F + style + ".ttf", size * S)
-def sc(*v): return [int(round(a * S)) for a in v]
+def font(style, size):
+    """A Liberation Sans font, scaled up by S."""
+    return ImageFont.truetype(F + style + ".ttf", size * S)
+def sc(*v):
+    """Coordinates scaled up by S, as whole pixels."""
+    return [int(round(a * S)) for a in v]
 
 # supply box: + output on the left wire (x=78), GND to the existing ground below
 bx0, by0, bx1, by1 = 40, 972, 330, 1037

@@ -20,12 +20,14 @@ NOTE = {n: i for i, n in enumerate(
 
 
 def freq(name):
+    """Frequency in Hz of a note such as "A4" (440 Hz)."""
     pitch, octave = name[:-1], int(name[-1])
     midi = 12 * (octave + 1) + NOTE[pitch]
     return 440.0 * 2 ** ((midi - 69) / 12)
 
 
 def tone(f, dur, amp, decay):
+    """One bell-like note as samples. A higher decay dies away faster."""
     t = np.arange(int(SR * dur)) / SR
     # bell/piano-ish timbre: a few harmonics with faster decay on higher ones
     sig = (np.sin(2 * np.pi * f * t) * np.exp(-t * decay)
@@ -40,11 +42,13 @@ def tone(f, dur, amp, decay):
 
 
 def render(melody, bass, bpm, jingle=False):
+    """Mix a melody and a bass line, each a list of (note, beats), into samples."""
     beat = 60.0 / bpm
     total = sum(d for _, d in melody) * beat + 1.5
     out = np.zeros(int(SR * total))
 
     def place(seq, amp, decay, legato):
+        """Add a sequence of notes to the mix. "R" is a rest."""
         pos = 0.0
         for name, d in seq:
             if name != "R":
@@ -73,6 +77,7 @@ def render(melody, bass, bpm, jingle=False):
 
 
 def write_wav(path, data):
+    """Save samples (-1 to 1) as a 16-bit mono WAV file."""
     pcm = (data * 32767).astype(np.int16)
     with wave.open(path, "wb") as w:
         w.setnchannels(1)
@@ -130,6 +135,7 @@ SONGS = [
 
 
 def write_mp3(path, data):
+    """Save samples as an MP3 the DFPlayer can play. Needs ffmpeg."""
     with tempfile.TemporaryDirectory() as tmp:
         wav = os.path.join(tmp, "song.wav")
         write_wav(wav, data)

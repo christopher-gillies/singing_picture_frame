@@ -47,6 +47,7 @@ bool buttonPressed() {
   return false;
 }
 
+// Plays the track after the last one, going back to 1 after the last file.
 void playNext() {
   if (trackCount <= 0) {
     trackCount = player.readFileCounts();  // retry in case the card was slow
@@ -65,6 +66,7 @@ void stopPlayback() {
   playing = false;
 }
 
+// Acts on what the DFPlayer reports by itself.
 void handlePlayerMessages() {
   if (!player.available()) return;
   uint8_t type = player.readType();
