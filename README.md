@@ -389,6 +389,12 @@ the applications menu and use *File → Open Project*.
 - **SW1**, a 12 mm push button, and the **BUTTON** header are wired in parallel:
   use the soldered button, a button on wires plugged onto the header, or both.
 
+### 3D-printed case
+
+[`case/`](case/README.md) has a printable box for this PCB, the speaker, the battery
+holder and a button on the top edge. It has not been test-printed yet; print the
+small fit test first.
+
 ### Changes from the breadboard version 2
 
 - **Q1 is an AO3401A P-channel MOSFET** instead of the S8550: the upgrade the
