@@ -303,7 +303,8 @@ pio device monitor
 
 There is also a version of this firmware **without the Arduino framework**, in
 [`v2_bare/`](v2_bare/README.md) (`-e nano_v2_bare`). It does the same on the same
-wiring in half the flash. It passes a simulator test but has not run on a real Nano yet.
+wiring in half the flash. It passes a simulator test and runs on the breadboard:
+**[▶ watch it](docs/v2/demo_bare.mp4)** (28 s, with sound).
 
 What the firmware (`v2/main.cpp`) does:
 

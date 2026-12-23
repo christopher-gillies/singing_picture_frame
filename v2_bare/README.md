@@ -18,7 +18,11 @@ Arduino version, upload `nano_v2`. Both keep the track number in the same place.
 | Flash | 5882 bytes | 3048 bytes |
 | RAM | 366 bytes | 117 bytes |
 
-**Status:** builds, and passes the simulator test below. Not yet run on a real Nano.
+**Status:** passes the simulator test below, and works on a real Nano on the breadboard.
+
+**[▶ Watch the demo](../docs/v2/demo_bare.mp4)** (28 s, with sound): a press switches it
+on and plays a song, a press during the song switches it off, and the next press plays
+the next song. The video doesn't show it switching itself off at the end of a song.
 
 ## Files
 
